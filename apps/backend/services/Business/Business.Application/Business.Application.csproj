@@ -13,6 +13,10 @@
          actual RabbitMQ transport is wired in Business.Infrastructure, not here. -->
     <PackageReference Include="MassTransit" Version="8.3.0" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Handlers are internal sealed; unit tests construct them directly (same as Zepp). -->
+    <InternalsVisibleTo Include="Business.Tests" />
+  </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

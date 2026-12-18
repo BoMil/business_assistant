@@ -72,6 +72,7 @@ dev_dependencies:
 
   # Generates the native splash screen from a PNG asset
   flutter_native_splash: ^2.4.4
+  mocktail: ^1.0.5
 
 flutter:
   # Required for ARB code generation (l10n)

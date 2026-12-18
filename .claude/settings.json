@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Bash(dotnet restore *)",
+      "Bash(dotnet test *)",
+      "Bash(dotnet sln *)",
+      "Bash(dotnet ef migrations add *)",
+      "Bash(dotnet ef migrations list *)",
+      "Bash(fvm flutter analyze *)",
+      "Bash(fvm flutter test *)",
+      "Bash(fvm flutter gen-l10n *)",
+      "Bash(fvm flutter pub get *)",
+      "Bash(fvm dart format *)",
+      "Bash(docker info *)",
+      "Bash(docker compose ps *)",
+      "Bash(docker compose logs *)",
+      "Bash(curl http://localhost:*)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
+    ],
+    "ask": [
+      "Bash(dotnet add *)",
+      "Bash(dotnet new *)",
+      "Bash(dotnet ef migrations remove *)",
+      "Bash(fvm flutter pub add *)",
+      "Bash(fvm flutter pub upgrade *)",
+      "Bash(docker compose up *)",
+      "Bash(docker compose down *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(az *)"
+    ],
+    "deny": [
+      "Bash(dotnet ef database *)",
+      "Bash(rm -rf *)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Read(./.env)",
+      "Read(~/.microsoft/usersecrets/**)"
+    ]
+  }
+}

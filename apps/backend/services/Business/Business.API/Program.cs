@@ -111,3 +111,6 @@ app.UseAuthorization();
 app.SetupEndpoints();
 
 app.Run();
+
+// Lets Business.IntegrationTests host the API via WebApplicationFactory<Program> (same as Zepp).
+public partial class Program { }
