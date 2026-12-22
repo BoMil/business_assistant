@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:business_assistant/config/routes/route_names.dart';
+import 'package:business_assistant/config/translations/translation_storage.dart';
 import 'package:business_assistant/core/features/events/cubits/events_calendar/events_calendar_cubit.dart';
 import 'package:business_assistant/core/features/events/models/enums/event_status.dart';
 import 'package:business_assistant/core/features/events/models/page_props/event_preview_page_props.dart';
@@ -57,6 +58,8 @@ class _EventsCalendarContent extends StatelessWidget {
                 firstDay: DateTime.utc(2020, 1, 1),
                 lastDay: DateTime.utc(2035, 12, 31),
                 focusedDay: state.focusedMonth,
+                locale: TranslationStorage().selectedLanguage.languageCode,
+                startingDayOfWeek: StartingDayOfWeek.monday,
                 calendarFormat: CalendarFormat.month,
                 rowHeight: rowHeight,
                 daysOfWeekHeight: 24,
