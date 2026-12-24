@@ -3,6 +3,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
@@ -11,13 +12,20 @@
     "isolatedModules": true,
     "experimentalDecorators": true,
     "importHelpers": true,
+    "paths": {
+      "shared/api": ["./projects/shared/src/api/index.ts"],
+      "shared/core": ["./projects/shared/src/core/index.ts"],
+      "shared/ui": ["./projects/shared/src/ui/index.ts"],
+      "shared/ui/chart": ["./projects/shared/src/ui/chart/index.ts"]
+    },
     "target": "ES2022",
     "module": "preserve"
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
     "strictInjectionParameters": true,
-    "strictInputAccessModifiers": true
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
   },
   "files": [],
   "references": [
@@ -26,6 +34,18 @@
     },
     {
       "path": "./projects/super_admin_dashboard/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/tenant_admin_dashboard/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/tenant_admin_dashboard/tsconfig.spec.json"
     }
   ]
 }

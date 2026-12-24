@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Business.Domain.Enums;
 using Business.Domain.ValueObjects;
 using Shared.Domain.Common;
@@ -10,9 +11,13 @@ namespace Business.Domain.Entities;
 ///   - Rental tenant: <see cref="TransactionType.Rental"/> is the "Event" from the Rental UI —
 ///     From/To/Location/ClientId are all set, Assets are the products being rented out.
 ///   - Farming tenant (future): <see cref="TransactionType.Production"/> (egg collection) and
-///     <see cref="TransactionType.Consumption"/> (feed usage) have no ClientId/From/To — they're
+///     <see cref="TransactionType.Consumption"/> (feed usage) have no ClientId/To — they're
 ///     just a stock adjustment. <see cref="TransactionType.Sale"/> (selling produce) has a
-///     ClientId but no From/To.
+///     ClientId but no To.
+/// Every transaction has a date: <see cref="From"/> is the transaction's date for all types
+/// (statistics place a transaction in a period by it), <see cref="To"/> is set only for types
+/// that span time (Rental). From is still nullable in the schema; make it required for the
+/// other types when they get built.
 /// Stock-availability validation (does the Asset have enough free stock for the requested
 /// date range) is NOT done here — it needs to compare against other transactions, so it lives
 /// in the Application layer's CreateTransaction/UpdateTransaction handlers where a repository
@@ -82,12 +87,25 @@ public class Transaction : Entity<Guid>
     /// Only meaningful for <see cref="TransactionType.Rental"/> (the only type with a From/To
     /// lifecycle) — returns null for instantaneous types (Sale/Consumption/Production).
     /// </summary>
-    public TransactionStatus? GetStatus(DateTime now)
+    public TransactionStatus? GetStatus(DateTime now) => GetStatus(IsCancelled, From, To, now);
+
+    /// <summary>Same rule as <see cref="GetStatus(DateTime)"/>, for callers that only have the projected fields (statistics).</summary>
+    public static TransactionStatus? GetStatus(bool isCancelled, DateTime? from, DateTime? to, DateTime now)
     {
-        if (IsCancelled) return TransactionStatus.Canceled;
-        if (From is null || To is null) return null;
-        if (now < From) return TransactionStatus.Pending;
-        if (now > To) return TransactionStatus.Finished;
+        if (isCancelled) return TransactionStatus.Canceled;
+        if (from is null || to is null) return null;
+        if (now < from) return TransactionStatus.Pending;
+        if (now > to) return TransactionStatus.Finished;
         return TransactionStatus.InProgress;
     }
+
+    /// <summary>EF-translatable form of <c>GetStatus(now) == status</c> (filtering lists in SQL); keep it in sync with <see cref="GetStatus(bool, DateTime?, DateTime?, DateTime)"/>.</summary>
+    public static Expression<Func<Transaction, bool>> HasStatus(TransactionStatus status, DateTime now) => status switch
+    {
+        TransactionStatus.Canceled => t => t.IsCancelled,
+        TransactionStatus.Pending => t => !t.IsCancelled && t.From != null && t.To != null && now < t.From,
+        TransactionStatus.Finished => t => !t.IsCancelled && t.From != null && t.To != null && now >= t.From && now > t.To,
+        TransactionStatus.InProgress => t => !t.IsCancelled && t.From != null && t.To != null && now >= t.From && now <= t.To,
+        _ => throw new ArgumentOutOfRangeException(nameof(status))
+    };
 }

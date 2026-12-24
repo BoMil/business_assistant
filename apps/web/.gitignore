@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Google Maps web key (public repo): copy maps-config.example.json and fill it in locally
+/projects/tenant_admin_dashboard/public/maps-config.json

@@ -1,0 +1,15 @@
+{
+  "shell": {
+    "toggleNav": "Прикажи или сакриј мени",
+    "language": "Језик",
+    "languages": {
+      "sr": "Српски",
+      "en": "English"
+    },
+    "darkMode": "Тамна тема",
+    "lightMode": "Светла тема"
+  },
+  "colorField": {
+    "picker": "Бирач боје: {{ label }}"
+  }
+}

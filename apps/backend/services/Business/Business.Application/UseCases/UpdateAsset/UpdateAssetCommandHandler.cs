@@ -14,6 +14,9 @@ internal sealed class UpdateAssetCommandHandler(IUnitOfWorkBusiness unitOfWork)
         if (asset is null)
             return Result.Fail(new NotFoundError($"Asset '{request.Id}' not found."));
 
+        if (request.CategoryId is not null && await unitOfWork.Categories.GetByIdAsync(request.CategoryId.Value, request.TenantId, cancellationToken) is null)
+            return Result.Fail(new NotFoundError($"Category '{request.CategoryId}' not found."));
+
         asset.Update(request.Name, request.CategoryId, request.Description, request.SalePrice, request.RentalPrice, request.StockCount, request.ImgUrl);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

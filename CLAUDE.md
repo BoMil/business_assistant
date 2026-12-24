@@ -11,6 +11,7 @@ you work in before changing anything there:
 |---|---|
 | `apps/backend/` | `.claude/rules/backend.md`, tests: `.claude/rules/backend-tests.md` |
 | `apps/mobile/` | `.claude/rules/mobile.md`, tests: `.claude/rules/mobile-tests.md` |
+| `apps/web/` | `.claude/rules/web.md` (incl. tests); plan: `docs/web-dashboards-plan.md` |
 
 ---
 
@@ -19,16 +20,16 @@ you work in before changing anything there:
 Every code task follows the same loop:
 
 1. **Plan** — state assumptions and a short plan. If something is unclear or has more than one reading, stop and ask.
-2. **Implement + tests** — delegate to the owning dev agent (`backend-dev` / `mobile-dev`). It writes the code **and** its
+2. **Implement + tests** — delegate to the owning dev agent (`backend-dev` / `mobile-dev` / `web-dev`). It writes the code **and** its
    tests, builds, runs the tests and fixes failures before reporting.
-3. **Review** — run the matching reviewer (`backend-reviewer` / `mobile-reviewer`) on the uncommitted diff.
+3. **Review** — run the matching reviewer (`backend-reviewer` / `mobile-reviewer` / `web-reviewer`) on the uncommitted diff.
 4. **Fix** — send blocker and should-fix findings back to the dev agent; it fixes them and re-runs the tests.
    Nits: list them for the user, fix only if trivial. Re-review only if the fixes were substantial.
 5. **Report** — what changed, tests added and their results, what the reviewer found and what was done with each finding,
    anything left open.
 
 Rules for the loop:
-- A change in both backend and mobile: backend first (endpoint + its tests), then mobile against the real contract, then both reviewers.
+- A change in backend and a client (mobile/web): backend first (endpoint + its tests), then the client against the real contract, then the reviewers.
 - Skip agents only for changes with no code: docs, comments, config text. Say that you skipped them.
 - Integration tests need Docker. If it is off, say so in the report — never present tests as passing when they did not run.
 - Never commit or push unless the user asks.
@@ -42,8 +43,8 @@ Rules for the loop:
 | `mobile-dev` | `apps/mobile/**` | Flutter app — screens, cubits, API services, translations, tests |
 | `backend-reviewer` | nothing | reviewing the backend diff |
 | `mobile-reviewer` | nothing | reviewing the mobile diff |
-
-The Angular app (`apps/web`) gets its own `web-dev` / `web-reviewer` pair when work on it starts.
+| `web-dev` | `apps/web/**` | Angular workspace — shared lib, super_admin_dashboard, tenant_admin_dashboard, tests |
+| `web-reviewer` | nothing | reviewing the web diff |
 
 ## Skills (`.claude/skills/`)
 

@@ -1,0 +1,89 @@
+<a mat-button routerLink="/tenants" class="back">
+  <mat-icon>arrow_back</mat-icon>{{ 'tenants.title' | transloco }}
+</a>
+
+@if (notFound()) {
+  <section class="ba-card empty-state">
+    <mat-icon>search_off</mat-icon>
+    <p>{{ 'tenants.notFound' | transloco }}</p>
+    <a mat-stroked-button routerLink="/tenants">{{ 'tenants.backToList' | transloco }}</a>
+  </section>
+} @else if (tenant.error()) {
+  <section class="ba-card empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="tenant.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </section>
+} @else if (tenant.hasValue()) {
+  @let t = tenant.value();
+  <header class="page-header">
+    <div class="identity">
+      <lib-tenant-avatar
+        class="avatar"
+        [name]="t.name"
+        [color]="t.primaryColor"
+        [logoUrl]="t.logoUrl"
+      />
+      <div>
+        <h2 class="page-title">
+          {{ t.name }}
+          <span class="status-chip" [class.inactive]="!t.isActive">
+            {{ (t.isActive ? 'status.active' : 'status.inactive') | transloco }}
+          </span>
+        </h2>
+        <p class="page-subtitle">
+          {{ t.slug }} · {{ 'tenants.types.' + t.type | transloco }} ·
+          {{ 'tenants.createdOn' | transloco: { date: (t.createdAt | localDate) } }}
+        </p>
+      </div>
+    </div>
+    <button
+      mat-stroked-button
+      type="button"
+      [class.danger]="t.isActive"
+      [disabled]="changingStatus()"
+      (click)="toggleActive(t)"
+    >
+      <mat-icon>{{ t.isActive ? 'block' : 'check_circle' }}</mat-icon>
+      {{ (t.isActive ? 'tenants.status.deactivate' : 'tenants.status.activate') | transloco }}
+    </button>
+  </header>
+
+  @if (unfinished().length) {
+    <section class="banner" role="alert">
+      <mat-icon>warning</mat-icon>
+      <div>
+        <p class="banner-title">{{ 'tenants.create.unfinishedTitle' | transloco }}</p>
+        @for (part of unfinished(); track part) {
+          <p>{{ 'tenants.create.unfinished.' + part | transloco }}</p>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="ba-card">
+    <h3 class="card-title">{{ 'tenants.settings.title' | transloco }}</h3>
+    <app-tenant-settings
+      [tenant]="t"
+      [pendingFeatures]="pendingFeatures"
+      (saved)="finished('settings')"
+    />
+  </section>
+
+  <section class="ba-card">
+    <app-tenant-users [tenantId]="t.id" />
+  </section>
+
+  <section class="ba-card">
+    <app-tenant-firebase
+      [slug]="t.slug"
+      [configured]="t.hasFirebaseConfig"
+      (saved)="finished('firebase')"
+    />
+  </section>
+} @else {
+  <div class="ba-skeleton header-skeleton"></div>
+  <div class="ba-card"><div class="ba-skeleton block-skeleton"></div></div>
+}

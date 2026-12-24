@@ -1,5 +1,6 @@
 using FluentResults;
 using FluentValidation;
+using Identity.Application.UseCases.Common;
 using Identity.Domain.Enums;
 using Shared.Application.RequestTypes;
 
@@ -32,16 +33,16 @@ public sealed class RegisterTenantCommandValidator : AbstractValidator<RegisterT
 {
     public RegisterTenantCommandValidator()
     {
-        RuleFor(x => x.TenantName).NotEmpty().WithMessage("TenantName is required");
-        RuleFor(x => x.Slug).NotEmpty().WithMessage("Slug is required");
-        RuleFor(x => x.PrimaryColor).NotEmpty().WithMessage("PrimaryColor is required");
-        RuleFor(x => x.AccentColor).NotEmpty().WithMessage("AccentColor is required");
-        RuleFor(x => x.ErrorColor).NotEmpty().WithMessage("ErrorColor is required");
-        RuleFor(x => x.Currency).NotEmpty().WithMessage("Currency is required");
-        RuleFor(x => x.OwnerFirstName).NotEmpty().WithMessage("OwnerFirstName is required");
-        RuleFor(x => x.OwnerLastName).NotEmpty().WithMessage("OwnerLastName is required");
-        RuleFor(x => x.OwnerEmail).NotEmpty().EmailAddress().WithMessage("A valid OwnerEmail is required");
-        RuleFor(x => x.OwnerPhoneNumber).NotEmpty().WithMessage("OwnerPhoneNumber is required");
+        RuleFor(x => x.TenantName).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("TenantName is required").MaximumLength(200).WithMessage("TenantName must be at most 200 characters");
+        RuleFor(x => x.Slug).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Slug is required").MaximumLength(100).WithMessage("Slug must be at most 100 characters");
+        RuleFor(x => x.PrimaryColor).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("PrimaryColor is required").Matches(HexColor.Pattern).WithMessage("PrimaryColor must be a hex color like #1A237E");
+        RuleFor(x => x.AccentColor).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("AccentColor is required").Matches(HexColor.Pattern).WithMessage("AccentColor must be a hex color like #00BCD4");
+        RuleFor(x => x.ErrorColor).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("ErrorColor is required").Matches(HexColor.Pattern).WithMessage("ErrorColor must be a hex color like #EB2E25");
+        RuleFor(x => x.Currency).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Currency is required").Matches("^[A-Z]{3}$").WithMessage("Currency must be a 3-letter ISO 4217 code like EUR");
+        RuleFor(x => x.OwnerFirstName).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("OwnerFirstName is required").MaximumLength(100).WithMessage("OwnerFirstName must be at most 100 characters");
+        RuleFor(x => x.OwnerLastName).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("OwnerLastName is required").MaximumLength(100).WithMessage("OwnerLastName must be at most 100 characters");
+        RuleFor(x => x.OwnerEmail).Cascade(CascadeMode.Stop).NotEmpty().EmailAddress().WithMessage("A valid OwnerEmail is required").MaximumLength(200).WithMessage("OwnerEmail must be at most 200 characters");
+        RuleFor(x => x.OwnerPhoneNumber).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("OwnerPhoneNumber is required").MaximumLength(20).WithMessage("OwnerPhoneNumber must be at most 20 characters");
         RuleFor(x => x.OwnerPassword).NotEmpty().MinimumLength(8).WithMessage("OwnerPassword must be at least 8 characters");
     }
 }

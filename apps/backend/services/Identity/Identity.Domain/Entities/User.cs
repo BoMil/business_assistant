@@ -53,5 +53,13 @@ public class User : Entity<Guid>
         UpdatedAt = DateTime.UtcNow;
     }
 
+    public void ChangeRole(UserRole role)
+    {
+        Role = role;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public void Deactivate() => IsActive = false;
+
+    public void Activate() => IsActive = true;
 }

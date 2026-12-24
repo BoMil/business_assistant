@@ -1,0 +1,142 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">{{ 'tenants.title' | transloco }}</h2>
+    <p class="page-subtitle">{{ 'tenants.subtitle' | transloco }}</p>
+  </div>
+  <a mat-flat-button routerLink="new"><mat-icon>add</mat-icon>{{ 'tenants.new' | transloco }}</a>
+</header>
+
+<section class="ba-card">
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+      <mat-icon matIconPrefix>search</mat-icon>
+      <mat-label>{{ 'tenants.search' | transloco }}</mat-label>
+      <input #search matInput [value]="q() ?? ''" (input)="setParams({ q: search.value })" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'tenants.fields.type' | transloco }}</mat-label>
+      <mat-select [value]="type()" (valueChange)="setParams({ type: $event })">
+        <!-- The trigger re-renders with the page, so it stays translated when translations load late. -->
+        <mat-select-trigger>
+          @if (type(); as t) {
+            {{ 'tenants.types.' + t | transloco }}
+          }
+        </mat-select-trigger>
+        <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+        @for (t of types; track t) {
+          <mat-option [value]="t">{{ 'tenants.types.' + t | transloco }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'tenants.fields.status' | transloco }}</mat-label>
+      <mat-select [value]="status()" (valueChange)="setParams({ status: $event })">
+        <mat-select-trigger>
+          @if (status(); as s) {
+            {{ 'status.' + s | transloco }}
+          }
+        </mat-select-trigger>
+        <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+        <mat-option value="active">{{ 'status.active' | transloco }}</mat-option>
+        <mat-option value="inactive">{{ 'status.inactive' | transloco }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (tenants.error()) {
+    <div class="empty-state">
+      <mat-icon>cloud_off</mat-icon>
+      <p>{{ 'errors.loadFailed' | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="tenants.reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  } @else if (tenants.isLoading() && !tenants.hasValue()) {
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="ba-skeleton row-skeleton"></div>
+    }
+  } @else if (rows().length === 0) {
+    <div class="empty-state">
+      <mat-icon>{{ tenants.value()?.length ? 'search_off' : 'domain_add' }}</mat-icon>
+      <p>{{ (tenants.value()?.length ? 'tenants.noMatches' : 'tenants.empty') | transloco }}</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table
+        mat-table
+        matSort
+        [dataSource]="rows()"
+        [matSortActive]="sort() ?? 'name'"
+        [matSortDirection]="dir() ?? 'asc'"
+        (matSortChange)="sortChange($event)"
+      >
+        <ng-container matColumnDef="avatar">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let t">
+            <lib-tenant-avatar [name]="t.name" [color]="t.primaryColor" [logoUrl]="t.logoUrl" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.name' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t">
+            <a class="name" [routerLink]="['/tenants', t.id]" (click)="$event.stopPropagation()">{{
+              t.name
+            }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="slug">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.slug' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t" class="muted">{{ t.slug }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.type' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t">{{ 'tenants.types.' + t.type | transloco }}</td>
+        </ng-container>
+        <ng-container matColumnDef="currency">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.currency' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t">{{ t.currency }}</td>
+        </ng-container>
+        <ng-container matColumnDef="userCount">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.users' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t" class="ba-figure">{{ t.userCount }}</td>
+        </ng-container>
+        <ng-container matColumnDef="isActive">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.status' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t">
+            <span class="status-chip" [class.inactive]="!t.isActive">
+              {{ (t.isActive ? 'status.active' : 'status.inactive') | transloco }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'tenants.fields.createdAt' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let t" class="muted">{{ t.createdAt | localDate }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr
+          mat-row
+          *matRowDef="let t; columns: columns()"
+          class="row"
+          tabindex="-1"
+          (click)="open(t)"
+          (keydown.enter)="open(t)"
+        ></tr>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,90 @@
+<a mat-button routerLink="/users" class="back">
+  <mat-icon>arrow_back</mat-icon>{{ 'users.title' | transloco }}
+</a>
+
+@if (notFound()) {
+  <section class="ba-card empty-state">
+    <mat-icon>search_off</mat-icon>
+    <p>{{ 'users.notFound' | transloco }}</p>
+    <a mat-stroked-button routerLink="/users">{{ 'users.backToList' | transloco }}</a>
+  </section>
+} @else if (user.error()) {
+  <section class="ba-card empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="user.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </section>
+} @else if (user.hasValue()) {
+  @let u = user.value();
+  <header class="page-header">
+    <div class="identity">
+      <lib-user-avatar
+        class="avatar"
+        [firstName]="u.firstName"
+        [lastName]="u.lastName"
+        [imgUrl]="u.imgUrl"
+      />
+      <div class="identity-text">
+        <h2 class="page-title">
+          {{ u.firstName }} {{ u.lastName }}
+          <span class="status-chip" [class.inactive]="!u.isActive">
+            {{ (u.isActive ? 'status.active' : 'status.inactive') | transloco }}
+          </span>
+        </h2>
+        <p class="page-subtitle">{{ 'users.roles.' + u.role | transloco }} · {{ u.email }}</p>
+      </div>
+    </div>
+    @if (actions(); as a) {
+      <div class="actions">
+        @if (a.changeRole) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="changeRole(u)">
+            <mat-icon>manage_accounts</mat-icon>{{ 'users.role.change' | transloco }}
+          </button>
+        }
+        @if (a.deactivate || a.activate) {
+          <button
+            mat-stroked-button
+            type="button"
+            [class.danger]="a.deactivate"
+            [disabled]="busy()"
+            (click)="toggleActive(u)"
+          >
+            <mat-icon>{{ a.deactivate ? 'block' : 'check_circle' }}</mat-icon>
+            {{ (a.deactivate ? 'users.status.deactivate' : 'users.status.activate') | transloco }}
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (isSelf()) {
+    <p class="note"><mat-icon>info</mat-icon>{{ 'users.selfNote' | transloco }}</p>
+  }
+
+  <section class="ba-card">
+    <h3 class="card-title">{{ 'users.details' | transloco }}</h3>
+    <dl class="details">
+      <div>
+        <dt>{{ 'users.fields.email' | transloco }}</dt>
+        <dd>{{ u.email }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'users.fields.phoneNumber' | transloco }}</dt>
+        <dd>{{ u.phoneNumber }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'users.fields.role' | transloco }}</dt>
+        <dd>{{ 'users.roles.' + u.role | transloco }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'users.fields.createdAt' | transloco }}</dt>
+        <dd>{{ u.createdAt | localDate }}</dd>
+      </div>
+    </dl>
+  </section>
+} @else {
+  <div class="ba-skeleton header-skeleton"></div>
+  <div class="ba-card"><div class="ba-skeleton block-skeleton"></div></div>
+}

@@ -29,9 +29,15 @@ public static class GetTransactions
         CancellationToken cancellationToken,
         int page = 1,
         int pageSize = 20,
-        string? search = null)
+        string? search = null,
+        DateTime? from = null,
+        DateTime? to = null,
+        string? status = null,
+        string[]? types = null,
+        Guid? clientId = null)
     {
-        var result = await sender.Send(new GetTransactionsQuery(user.GetTenantId(), page, pageSize, search), cancellationToken);
+        var result = await sender.Send(
+            new GetTransactionsQuery(user.GetTenantId(), page, pageSize, search, from, to, status, types ?? [], clientId), cancellationToken);
 
         if (result.IsSuccess)
             return TypedResults.Ok(result.Value);

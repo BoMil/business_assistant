@@ -1,4 +1,5 @@
 using Business.Domain.Entities;
+using Business.Domain.Enums;
 
 namespace Business.Application.Repositories;
 
@@ -12,9 +13,14 @@ public interface ITransactionRepository
     /// <paramref name="searchTerm"/> matching Title or the owned Location's Address (case
     /// insensitive — translated to SQL LIKE/Contains by EF). Used by GetTransactions for the
     /// mobile Events list's pagination + search.
+    /// Optional filters (web events table): <paramref name="from"/> &lt;= From &lt; <paramref name="to"/> (each bound
+    /// on its own; From == null never matches a bound), <paramref name="status"/> as computed by Transaction.GetStatus
+    /// against now, <paramref name="types"/> (empty means every type) and <paramref name="clientId"/>.
     /// </summary>
     Task<(List<Transaction> Items, int TotalCount)> GetPagedAsync(
-        Guid tenantId, int page, int pageSize, string? searchTerm, CancellationToken cancellationToken = default);
+        Guid tenantId, int page, int pageSize, string? searchTerm,
+        DateTime? from, DateTime? to, TransactionStatus? status, IReadOnlyCollection<TransactionType> types, Guid? clientId,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// All transactions (no paging) whose [From,To] range overlaps [<paramref name="from"/>,
@@ -46,4 +52,32 @@ public interface ITransactionRepository
     /// Used by CreateTransaction/UpdateTransaction to check stock availability before confirming.
     /// </summary>
     Task<int> GetReservedQuantityAsync(Guid assetId, DateTime from, DateTime to, Guid? excludeTransactionId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One row per transaction with <c>from &lt;= From &lt; to</c> (From == null never matches), money
+    /// summed in SQL. Includes cancelled transactions. An empty <paramref name="types"/> means every type.
+    /// Used by the statistics queries.
+    /// </summary>
+    Task<List<TransactionTotalsRow>> GetTotalsAsync(
+        Guid tenantId, DateTime from, DateTime to, IReadOnlyCollection<TransactionType> types, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Per-asset totals over non-cancelled transactions with <c>from &lt;= From &lt; to</c>, including
+    /// inactive (soft-deleted) assets. An empty <paramref name="types"/> means every type. Used by GetAssetStatistics.
+    /// </summary>
+    Task<List<AssetTotalsRow>> GetAssetTotalsAsync(
+        Guid tenantId, DateTime from, DateTime to, IReadOnlyCollection<TransactionType> types, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Every transaction (cancelled included) with <c>from &lt;= From &lt; to</c>, ordered by From descending, with its
+    /// costs and client name, in one query. An empty <paramref name="types"/> means every type. Used by GetTransactionStatistics.
+    /// </summary>
+    Task<List<TransactionStatisticsRow>> GetStatisticsRowsAsync(
+        Guid tenantId, DateTime from, DateTime to, IReadOnlyCollection<TransactionType> types, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Distinct types of the tenant's non-cancelled transactions with a From date, across all time,
+    /// sorted by enum value. Used by GetTransactionTypes (web shows the type filter only when there is more than one).
+    /// </summary>
+    Task<List<TransactionType>> GetTypesAsync(Guid tenantId, CancellationToken cancellationToken = default);
 }

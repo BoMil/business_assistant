@@ -1,0 +1,32 @@
+<p class="caption">{{ 'tenants.branding.preview' | transloco }}</p>
+<div class="phone" aria-hidden="true">
+  <div class="bar" [style.background]="colors().primary.bg" [style.color]="colors().primary.on">
+    <mat-icon>menu</mat-icon>
+    <span class="bar-title">{{ name() || ('tenants.branding.sampleName' | transloco) }}</span>
+  </div>
+  <div class="body">
+    <div class="item">
+      <span class="dot" [style.background]="colors().primary.bg"></span>
+      <span class="lines"><span></span><span></span></span>
+    </div>
+    <div class="item">
+      <span class="dot" [style.background]="colors().accent.bg"></span>
+      <span class="lines"><span></span><span></span></span>
+    </div>
+    <p class="error-text" [style.color]="colors().error.bg">
+      <mat-icon>error</mat-icon>{{ 'tenants.branding.sampleError' | transloco }}
+    </p>
+    <div class="actions">
+      <span
+        class="btn"
+        [style.background]="colors().primary.bg"
+        [style.color]="colors().primary.on"
+      >
+        {{ 'tenants.branding.samplePrimary' | transloco }}
+      </span>
+      <span class="btn" [style.background]="colors().accent.bg" [style.color]="colors().accent.on">
+        {{ 'tenants.branding.sampleAccent' | transloco }}
+      </span>
+    </div>
+  </div>
+</div>

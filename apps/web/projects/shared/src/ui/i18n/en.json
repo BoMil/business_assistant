@@ -1,0 +1,15 @@
+{
+  "shell": {
+    "toggleNav": "Show or hide menu",
+    "language": "Language",
+    "languages": {
+      "sr": "Српски",
+      "en": "English"
+    },
+    "darkMode": "Dark theme",
+    "lightMode": "Light theme"
+  },
+  "colorField": {
+    "picker": "Color picker: {{ label }}"
+  }
+}

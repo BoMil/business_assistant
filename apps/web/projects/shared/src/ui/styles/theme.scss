@@ -1,0 +1,160 @@
+// Global theme: Inter, Material M3 and the design tokens. Each app `@use`s this from its styles.scss.
+// Components style themselves only through the `--ba-*` tokens below.
+@use '@angular/material' as mat;
+@use '@fontsource-variable/inter';
+@use '@fontsource/material-symbols-outlined/400' as material-symbols;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: color-scheme,
+      ),
+      typography: 'Inter Variable',
+      density: 0,
+    )
+  );
+
+  // Colors (light)
+  --ba-bg: #f4f6f9;
+  --ba-surface: #ffffff;
+  --ba-surface-muted: #f0f2f6;
+  --ba-border: #e4e7ec;
+  --ba-text: #101828;
+  --ba-text-muted: #667085;
+  --ba-primary: #2563eb;
+  --ba-on-primary: #ffffff;
+  --ba-accent: #0ea5e9;
+  --ba-on-accent: #ffffff;
+  --ba-success: #12b76a;
+  --ba-warning: #f79009;
+  --ba-error: #f04438;
+
+  // Elevation
+  --ba-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --ba-shadow-md: 0 1px 3px rgb(16 24 40 / 0.06), 0 4px 16px rgb(16 24 40 / 0.04);
+
+  // Spacing (8px grid, 4px half-step)
+  --ba-space-1: 4px;
+  --ba-space-2: 8px;
+  --ba-space-3: 16px;
+  --ba-space-4: 24px;
+  --ba-space-5: 32px;
+  --ba-space-6: 48px;
+
+  // Radius
+  --ba-radius-sm: 6px;
+  --ba-radius-md: 10px;
+  --ba-radius-lg: 16px;
+  --ba-radius-full: 999px; // pills and badges
+
+  // Typography
+  --ba-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ba-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --ba-text-xs: 12px;
+  --ba-text-sm: 13px;
+  --ba-text-md: 14px;
+  --ba-text-lg: 16px;
+  --ba-text-xl: 20px;
+  --ba-text-2xl: 28px;
+  --ba-weight-regular: 400;
+  --ba-weight-medium: 500;
+  --ba-weight-semibold: 600;
+
+  // Charts
+  --ba-chart-height: 320px;
+
+  // Material follows the tokens, so the runtime brand override restyles Material components too.
+  --mat-sys-primary: var(--ba-primary);
+  --mat-sys-on-primary: var(--ba-on-primary);
+  --mat-sys-primary-container: color-mix(in srgb, var(--ba-primary) 16%, var(--ba-surface));
+  --mat-sys-on-primary-container: var(--ba-text);
+  --mat-sys-secondary: var(--ba-accent);
+  --mat-sys-on-secondary: var(--ba-on-accent);
+  --mat-sys-secondary-container: color-mix(in srgb, var(--ba-primary) 16%, var(--ba-surface));
+  --mat-sys-on-secondary-container: var(--ba-text);
+  --mat-sys-surface-tint: var(--ba-primary);
+  --mat-sys-background: var(--ba-bg);
+  --mat-sys-surface: var(--ba-surface);
+  --mat-sys-on-surface: var(--ba-text);
+  --mat-sys-on-surface-variant: var(--ba-text-muted);
+  --mat-sys-outline-variant: var(--ba-border);
+
+  &.dark {
+    color-scheme: dark;
+
+    --ba-bg: #0c111d;
+    --ba-surface: #141a26;
+    --ba-surface-muted: #1b2230;
+    --ba-border: #262f3f;
+    --ba-text: #f2f4f7;
+    --ba-text-muted: #98a2b3;
+    --ba-primary: #60a5fa;
+    --ba-on-primary: #0c111d;
+    --ba-accent: #38bdf8;
+    --ba-on-accent: #0c111d;
+    --ba-success: #32d583;
+    --ba-warning: #fdb022;
+    --ba-error: #f97066;
+
+    --ba-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --ba-shadow-md: 0 1px 3px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.25);
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ba-bg);
+  color: var(--ba-text);
+  font-family: var(--ba-font);
+  font-size: var(--ba-text-md);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// mat-icon ligatures (menu, dashboard, ...) render with the self-hosted Material Symbols Outlined font.
+.mat-icon.mat-ligature-font {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+}
+
+// Figures (amounts, counts, percentages) line up in columns.
+.ba-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+// Read by screen readers only (e.g. the words behind a "—").
+.ba-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// White card with a subtle border and soft shadow.
+.ba-card {
+  background: var(--ba-surface);
+  border: 1px solid var(--ba-border);
+  border-radius: var(--ba-radius-lg);
+  box-shadow: var(--ba-shadow-sm);
+  padding: var(--ba-space-4);
+}

@@ -25,6 +25,16 @@ internal sealed class UpdateTransactionCommandHandler(
         if (transaction.IsCancelled)
             return Result.Fail("A cancelled transaction cannot be edited.");
 
+        // An unchanged client is not re-checked: clients are hard-deleted without clearing Transaction.ClientId,
+        // so an event whose client was deleted must stay editable when the app sends the same id back.
+        // Likewise a removed asset already on the transaction is allowed; a newly added removed asset is not.
+        var references = await TransactionReferenceChecker.EnsureOwnedAsync(
+            unitOfWork.Clients, unitOfWork.Assets, request.TenantId,
+            request.ClientId == transaction.ClientId ? null : request.ClientId, request.Assets,
+            transaction.Assets.Select(a => a.AssetId).ToList(), cancellationToken);
+        if (references.IsFailed)
+            return references;
+
         if (transaction.Type == TransactionType.Rental && request.From is not null && request.To is not null)
         {
             // Exclude this transaction's own current reservation, since we're about to replace it.

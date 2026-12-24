@@ -1,0 +1,118 @@
+// Page building blocks used by the feature pages of both apps (global to stay inside the per-component style budget).
+// Each app `@use`s this from its styles.scss, after the theme.
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ba-space-3);
+  margin-bottom: var(--ba-space-4);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--ba-text-xl);
+  font-weight: var(--ba-weight-semibold);
+}
+
+.page-subtitle {
+  margin: var(--ba-space-1) 0 0;
+  color: var(--ba-text-muted);
+}
+
+.card-title {
+  margin: 0 0 var(--ba-space-3);
+  font-size: var(--ba-text-lg);
+  font-weight: var(--ba-weight-semibold);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ba-space-2);
+  padding: var(--ba-space-6) var(--ba-space-4);
+  color: var(--ba-text-muted);
+  text-align: center;
+
+  > .mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    opacity: 0.6;
+  }
+
+  p {
+    margin: 0 0 var(--ba-space-2);
+  }
+}
+
+// Horizontal scroll for wide tables on narrow screens.
+.table-wrap {
+  overflow-x: auto;
+}
+
+.ba-skeleton {
+  border-radius: var(--ba-radius-sm);
+  background:
+    linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--ba-surface) 60%, transparent),
+        transparent
+      )
+      0 0 / 200% 100% no-repeat,
+    var(--ba-surface-muted);
+  animation: ba-shimmer 1.4s linear infinite;
+}
+
+@keyframes ba-shimmer {
+  from {
+    background-position:
+      200% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -100% 0,
+      0 0;
+  }
+}
+
+// Active / deactivated badge.
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+  padding: var(--ba-space-1) var(--ba-space-2);
+  border-radius: var(--ba-radius-full);
+  font-size: var(--ba-text-xs);
+  font-weight: var(--ba-weight-medium);
+  white-space: nowrap;
+  color: var(--ba-success);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.inactive {
+    color: var(--ba-text-muted);
+  }
+
+  &.warning {
+    color: var(--ba-warning);
+  }
+
+  &.primary {
+    color: var(--ba-primary);
+  }
+
+  &.error {
+    color: var(--ba-error);
+  }
+}

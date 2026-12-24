@@ -1,0 +1,53 @@
+<main class="page">
+  <section class="ba-card card">
+    @if (submitting()) {
+      <mat-progress-bar class="progress" mode="indeterminate" />
+    }
+    <div class="brand">
+      <span class="mark"><mat-icon>insights</mat-icon></span>
+      <span class="brand-name">{{ 'app.name' | transloco }}</span>
+    </div>
+    <h1 class="title">{{ 'auth.title' | transloco }}</h1>
+    <p class="subtitle">{{ 'auth.subtitle' | transloco }}</p>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.email' | transloco }}</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="username" />
+        <mat-error>{{ form.controls.email.errors | fieldError }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'auth.password' | transloco }}</mat-label>
+        <input
+          matInput
+          formControlName="password"
+          autocomplete="current-password"
+          [type]="showPassword() ? 'text' : 'password'"
+        />
+        <button
+          matIconSuffix
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="
+            (showPassword() ? 'common.hidePassword' : 'common.showPassword') | transloco
+          "
+          (click)="showPassword.set(!showPassword())"
+        >
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error>{{ form.controls.password.errors | fieldError }}</mat-error>
+      </mat-form-field>
+
+      @if (invalidCredentials()) {
+        <p class="error" role="alert">
+          <mat-icon>error</mat-icon>{{ 'auth.invalidCredentials' | transloco }}
+        </p>
+      }
+
+      <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
+        {{ 'auth.submit' | transloco }}
+      </button>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,62 @@
+<h2 mat-dialog-title>{{ 'users.add.title' | transloco }}</h2>
+<mat-dialog-content>
+  <form id="add-user" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'users.fields.firstName' | transloco }}</mat-label>
+      <input matInput formControlName="firstName" />
+      <mat-error>{{ form.controls.firstName.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'users.fields.lastName' | transloco }}</mat-label>
+      <input matInput formControlName="lastName" />
+      <mat-error>{{ form.controls.lastName.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'users.fields.email' | transloco }}</mat-label>
+      <input matInput type="email" autocomplete="off" formControlName="email" />
+      <mat-error>{{ form.controls.email.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'users.fields.phoneNumber' | transloco }}</mat-label>
+      <input matInput type="tel" formControlName="phoneNumber" />
+      <mat-error>{{ form.controls.phoneNumber.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'users.fields.password' | transloco }}</mat-label>
+      <input
+        matInput
+        autocomplete="new-password"
+        formControlName="password"
+        [type]="showPassword() ? 'text' : 'password'"
+      />
+      <button
+        matIconSuffix
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="
+          (showPassword() ? 'common.hidePassword' : 'common.showPassword') | transloco
+        "
+        (click)="showPassword.set(!showPassword())"
+      >
+        <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      <mat-error>{{ form.controls.password.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'users.fields.role' | transloco }}</mat-label>
+      <mat-select formControlName="role">
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ 'users.roles.' + role | transloco }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button mat-flat-button type="submit" form="add-user" [disabled]="saving()">
+    {{ 'users.add.submit' | transloco }}
+  </button>
+</mat-dialog-actions>

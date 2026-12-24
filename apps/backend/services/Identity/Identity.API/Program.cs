@@ -160,3 +160,6 @@ app.UseAuthorization();
 app.SetupEndpoints();
 
 app.Run();
+
+// Lets Identity.IntegrationTests host the API via WebApplicationFactory<Program> (same as Business).
+public partial class Program { }

@@ -1,0 +1,43 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="layout">
+    <div class="fields">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'tenants.fields.name' | transloco }}</mat-label>
+        <input matInput maxlength="200" formControlName="name" />
+        <mat-error>{{ form.controls.name.errors | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'tenants.fields.currency' | transloco }}</mat-label>
+        <input matInput maxlength="3" formControlName="currency" />
+        <mat-error>{{ form.controls.currency.errors | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="wide" subscriptSizing="dynamic">
+        <mat-label>{{ 'tenants.fields.logoUrl' | transloco }}</mat-label>
+        <input matInput type="url" maxlength="500" formControlName="logoUrl" />
+        <mat-hint>{{ 'tenants.settings.logoHint' | transloco }}</mat-hint>
+        <mat-error>{{ form.controls.logoUrl.errors | fieldError }}</mat-error>
+      </mat-form-field>
+      <lib-color-field [control]="form.controls.primaryColor" label="tenants.fields.primaryColor" />
+      <lib-color-field [control]="form.controls.accentColor" label="tenants.fields.accentColor" />
+      <lib-color-field [control]="form.controls.errorColor" label="tenants.fields.errorColor" />
+    </div>
+    <app-brand-preview
+      [name]="value().name"
+      [primary]="value().primaryColor"
+      [accent]="value().accentColor"
+      [error]="value().errorColor"
+    />
+  </div>
+
+  <h4 class="section">{{ 'tenants.create.steps.features' | transloco }}</h4>
+  <app-features-fields [form]="form.controls.features" />
+
+  <div class="actions">
+    @if (form.dirty) {
+      <span class="unsaved">{{ 'tenants.settings.unsaved' | transloco }}</span>
+    }
+    <button mat-flat-button type="submit" [disabled]="!form.dirty || saving()">
+      {{ 'common.save' | transloco }}
+    </button>
+  </div>
+</form>

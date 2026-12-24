@@ -1,0 +1,15 @@
+<lib-shell [navItems]="navItems">
+  <span shellBrand>{{ 'app.name' | transloco }}</span>
+  <span shellTitle>{{ 'app.title' | transloco }}</span>
+  <button
+    shellActions
+    mat-icon-button
+    type="button"
+    [matTooltip]="'auth.logout' | transloco"
+    [attr.aria-label]="'auth.logout' | transloco"
+    (click)="auth.logout()"
+  >
+    <mat-icon>logout</mat-icon>
+  </button>
+  <router-outlet />
+</lib-shell>

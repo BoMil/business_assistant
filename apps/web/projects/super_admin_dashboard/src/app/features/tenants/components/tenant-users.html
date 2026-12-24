@@ -1,0 +1,79 @@
+<header class="head">
+  <h3 class="card-title">
+    {{ 'users.title' | transloco }}
+    @if (users.hasValue()) {
+      <span class="count ba-figure">{{ users.value().length }}</span>
+    }
+  </h3>
+  <button mat-stroked-button type="button" (click)="add()">
+    <mat-icon>person_add</mat-icon>{{ 'users.add.title' | transloco }}
+  </button>
+</header>
+
+@if (users.error()) {
+  <div class="empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="users.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </div>
+} @else if (!users.hasValue()) {
+  @for (i of [1, 2, 3]; track i) {
+    <div class="ba-skeleton row-skeleton"></div>
+  }
+} @else if (users.value().length === 0) {
+  <div class="empty-state">
+    <mat-icon>group_off</mat-icon>
+    <p>{{ 'users.empty' | transloco }}</p>
+  </div>
+} @else {
+  <div class="table-wrap">
+    <table mat-table [dataSource]="users.value()">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.fields.name' | transloco }}</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="person">
+            <lib-user-avatar
+              [firstName]="u.firstName"
+              [lastName]="u.lastName"
+              [imgUrl]="u.imgUrl"
+            />
+            <span class="name">{{ u.firstName }} {{ u.lastName }}</span>
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.fields.email' | transloco }}</th>
+        <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="phoneNumber">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.fields.phoneNumber' | transloco }}</th>
+        <td mat-cell *matCellDef="let u" class="muted">{{ u.phoneNumber }}</td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.fields.role' | transloco }}</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="role" [class.owner]="u.role === 'Owner'">
+            {{ 'users.roles.' + u.role | transloco }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="isActive">
+        <th mat-header-cell *matHeaderCellDef>{{ 'tenants.fields.status' | transloco }}</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="status-chip" [class.inactive]="!u.isActive">
+            {{ (u.isActive ? 'status.active' : 'status.inactive') | transloco }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>{{ 'tenants.fields.createdAt' | transloco }}</th>
+        <td mat-cell *matCellDef="let u" class="muted">{{ u.createdAt | localDate }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let u; columns: columns()"></tr>
+    </table>
+  </div>
+}

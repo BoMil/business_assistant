@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Assistant — lokalno pokretanje</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #5d6676; --border: #e2e5eb;
+    --accent: #2f5bea; --accent-soft: #eaf0ff; --code-bg: #0f172a; --code-text: #e2e8f0;
+    --warn: #b45309; --warn-soft: #fff7e6; --ok: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --text: #e6edf3; --muted: #9aa4b2; --border: #2a313c;
+      --accent: #7aa2ff; --accent-soft: #1b2540; --code-bg: #0a0e14; --warn: #f0b45a; --warn-soft: #2b2112;
+      --ok: #4ade80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; }
+  h2 { font-size: 18px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+  .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; flex: none; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  p, li { margin: 6px 0; }
+  ul, ol { padding-left: 22px; }
+  pre { position: relative; background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; margin: 10px 0; }
+  pre .c { color: #7d8799; }
+  code { font: 13px ui-monospace, "SF Mono", Menlo, monospace; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  button.copy { position: absolute; top: 8px; right: 8px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; border-radius: 6px; font-size: 12px; padding: 3px 9px; cursor: pointer; }
+  button.copy:hover { background: #334155; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  a { color: var(--accent); }
+  .note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .ok { color: var(--ok); font-weight: 600; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  nav a { text-decoration: none; font-size: 13px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Business Assistant — lokalno pokretanje</h1>
+  <p class="lead">Ceo backend u Docker-u (SQL Server, RabbitMQ, Identity, Business, Gateway) i oba Angular dashboard-a preko <code>ng serve</code>. Sve komande se kucaju iz korena repozitorijuma ako nije drugačije napisano.</p>
+
+  <nav>
+    <a href="#preduslovi">Preduslovi</a><a href="#backend">Backend</a><a href="#baza">Baza</a><a href="#web">Angular</a>
+    <a href="#proba">Šta probati</a><a href="#testovi">Testovi</a><a href="#problemi">Problemi</a><a href="#stop">Gašenje</a>
+  </nav>
+
+  <section id="preduslovi">
+    <h2><span class="num">0</span>Preduslovi (jednom)</h2>
+    <ul>
+      <li><strong>Docker Desktop</strong> upaljen (ikonica u meniju je zelena). Provera: <code>docker info</code> ne sme da javi grešku.</li>
+      <li><strong>Node 24.15.0</strong> — verzija je zapisana u <code>apps/web/.nvmrc</code>.</li>
+      <li><strong><code>.env</code> u korenu repozitorijuma</strong> — već postoji kod tebe. Ako ga nemaš: <code>cp .env.example .env</code> i popuni vrednosti (Blob Storage, Data Protection, Sentry). Bez Blob Storage-a ne radi upload slika, ostalo radi.</li>
+    </ul>
+  </section>
+
+  <section id="backend">
+    <h2><span class="num">1</span>Backend u Docker-u</h2>
+    <pre><button class="copy">Kopiraj</button><code>docker compose up --build -d</code></pre>
+    <p>Prvi build traje nekoliko minuta. SQL Server mora da prođe healthcheck pre nego što krenu servisi; <strong>migracije baze se primenjuju automatski</strong> pri startu Identity i Business servisa.</p>
+    <h3>Provera da li sve radi</h3>
+    <pre><button class="copy">Kopiraj</button><code>docker compose ps                      <span class="c"># svi kontejneri "running" / "healthy"</span>
+docker compose logs -f identity.api    <span class="c"># Ctrl+C za izlaz</span></code></pre>
+    <table>
+      <tr><th>Servis</th><th>Adresa</th><th>Napomena</th></tr>
+      <tr><td>Gateway</td><td><a href="http://localhost:5099">localhost:5099</a></td><td>Jedina adresa koju koriste web i mobilna</td></tr>
+      <tr><td>Identity Swagger</td><td><a href="http://localhost:5100/swagger">localhost:5100/swagger</a></td><td>Direktno, mimo Gateway-a</td></tr>
+      <tr><td>Business Swagger</td><td><a href="http://localhost:5101/swagger">localhost:5101/swagger</a></td><td></td></tr>
+      <tr><td>RabbitMQ</td><td><a href="http://localhost:15672">localhost:15672</a></td><td>guest / guest</td></tr>
+      <tr><td>SQL Server</td><td><code>localhost,1433</code></td><td>vidi korak 2</td></tr>
+    </table>
+    <div class="note">Ako si već ranije build-ovao image-e, <code>--build</code> je obavezan da bi ušle nove izmene (super admin, korisnici, CORS).</div>
+  </section>
+
+  <section id="baza">
+    <h2><span class="num">2</span>Baza (SQL Server)</h2>
+    <p>Jedan SQL Server kontejner (<code>ba-db</code>), dve baze: <code>IdentityDb</code> i <code>BusinessDb</code>. Za pregled iz Azure Data Studio / DBeaver / Rider:</p>
+    <table>
+      <tr><th>Server</th><td><code>localhost,1433</code></td></tr>
+      <tr><th>Korisnik</th><td><code>SA</code></td></tr>
+      <tr><th>Lozinka</th><td><code>Password@12345#</code></td></tr>
+      <tr><th>Opcija</th><td>Trust server certificate = da</td></tr>
+    </table>
+    <p>Podaci ostaju posle <code>docker compose down</code> (named volume <code>ba-db</code>). Potpuni reset baze:</p>
+    <pre><button class="copy">Kopiraj</button><code>docker compose down -v      <span class="c"># BRIŠE sve podatke iz obe baze</span>
+docker compose up -d</code></pre>
+  </section>
+
+  <section id="web">
+    <h2><span class="num">3</span>Angular aplikacije</h2>
+    <p>Jednom, instalacija paketa:</p>
+    <pre><button class="copy">Kopiraj</button><code>cd apps/web
+nvm use        <span class="c"># Node 24.15.0 iz .nvmrc</span>
+npm ci</code></pre>
+    <h3>Google Maps ključ za tenant portal (jednom)</h3>
+    <p>Polje za lokaciju (događaji, klijenti) čita ključ iz <code>maps-config.json</code>, koji se ne commit-uje (repo je javan):</p>
+    <pre><button class="copy">Kopiraj</button><code>cp apps/web/projects/tenant_admin_dashboard/public/maps-config.example.json \
+   apps/web/projects/tenant_admin_dashboard/public/maps-config.json   <span class="c"># iz korena repozitorijuma</span></code></pre>
+    <p>U <code>maps-config.json</code> upiši web ključ u <code>apiKey</code>. <code>mapId</code> lokalno može ostati prazan (koristi se Google-ov demo map ID), a produkcija traži pravi Map ID. Ključ mora da dozvoli referrer <code>http://localhost:4201/*</code> i API-je <strong>Maps JavaScript API</strong> i <strong>Places API (New)</strong>.</p>
+    <div class="note">Bez fajla ili ključa portal radi normalno — polje za lokaciju samo prikazuje „Мапа није подешена" i postojeću adresu ne menja.</div>
+    <p>Zatim svaka aplikacija u svom terminalu (oba iz <code>apps/web</code>):</p>
+    <pre><button class="copy">Kopiraj</button><code><span class="c"># Terminal 1 — super admin</span>
+npx ng serve super_admin_dashboard</code></pre>
+    <pre><button class="copy">Kopiraj</button><code><span class="c"># Terminal 2 — tenant admin portal</span>
+npx ng serve tenant_admin_dashboard</code></pre>
+    <table>
+      <tr><th>Aplikacija</th><th>Adresa</th><th>Login</th></tr>
+      <tr><td>Super admin</td><td><a href="http://localhost:4200">localhost:4200</a></td><td><code>superadmin@example.com</code> / <code>dev-super-admin-pass</code></td></tr>
+      <tr><td>Tenant portal</td><td><a href="http://localhost:4201">localhost:4201</a></td><td>Owner ili Admin tenanta (napraviš ga u super adminu)</td></tr>
+    </table>
+    <p>Obe aplikacije gađaju Gateway na <code>http://localhost:5099</code>. Biblioteka <code>shared</code> se ne build-uje posebno — izmene u njoj se odmah vide u obe aplikacije.</p>
+  </section>
+
+  <section id="proba">
+    <h2><span class="num">4</span>Šta probati</h2>
+    <ol>
+      <li><strong>Super admin (4200):</strong> uloguj se, pa „Нови тенант" — prođi kroz wizard (ime, brending, moduli, owner). Owner-u daj email i lozinku koje ćeš zapamtiti.</li>
+      <li>Otvori tenant u listi: izmena podešavanja, deaktivacija/aktivacija, dodavanje korisnika.</li>
+      <li><strong>Tenant portal (4201):</strong> uloguj se kao taj Owner. Treba da vidiš ime i boju tenanta, i u meniju samo uključene module.</li>
+      <li>„Korisnici": dodaj jednog Admin-a i jednog Member-a, promeni rolu, deaktiviraj pa aktiviraj.</li>
+      <li>Odjavi se i uloguj kao <strong>Member</strong> → poruka „Немате приступ порталу". Kao <strong>Admin</strong> → nema akcija nad Owner-om.</li>
+      <li>Promena jezika (sr/en) i tamne teme je u gornjoj traci; probaj i uzak prozor (mobilni prikaz).</li>
+    </ol>
+    <div class="note">Eventovi, proizvodi i klijenti u portalu su za sada „uskoro" stranice — dolaze u Fazama 3 i 4.</div>
+  </section>
+
+  <section id="testovi">
+    <h2><span class="num">5</span>Testovi (kad je Docker gore)</h2>
+    <p>Identity integracioni testovi do sada nisu nijednom pokrenuti jer Docker nije radio. Koriste sopstvene kontejnere (Testcontainers), pa ne diraju tvoju lokalnu bazu:</p>
+    <pre><button class="copy">Kopiraj</button><code>dotnet test apps/backend/services/Identity/Identity.IntegrationTests</code></pre>
+    <p>Ili mi samo javi da je Docker upaljen — pokrenuću ih ja i proveriti oba portala protiv pravog backenda.</p>
+    <p>Web testovi (iz <code>apps/web</code>):</p>
+    <pre><button class="copy">Kopiraj</button><code>npx ng test shared --watch=false
+npx ng test super_admin_dashboard --watch=false
+npx ng test tenant_admin_dashboard --watch=false</code></pre>
+  </section>
+
+  <section id="problemi">
+    <h2><span class="num">6</span>Ako nešto ne radi</h2>
+    <table>
+      <tr><th>Simptom</th><th>Uzrok / rešenje</th></tr>
+      <tr><td>Login u browseru: „CORS" greška u konzoli</td><td>Gateway pušta samo <code>localhost:4200</code> i <code>4201</code>. Ne menjaj portove, i pokreni <code>docker compose up --build</code> da Gateway dobije nove postavke.</td></tr>
+      <tr><td>Super admin login vraća 400</td><td>Identity image je star — <code>docker compose up --build -d identity.api</code>.</td></tr>
+      <tr><td><code>identity-api</code> se gasi odmah po startu</td><td><code>docker compose logs identity.api</code>. Najčešće: baza još nije spremna (sačekaj i <code>docker compose up -d</code> ponovo) ili prazna vrednost u <code>.env</code>.</td></tr>
+      <tr><td>Port zauzet (1433, 5099, 4200…)</td><td>Neki drugi proces drži port: <code>lsof -i :5099</code>. Ugasi ga ili zaustavi stari kontejner.</td></tr>
+      <tr><td>Stranica se učitava, ali sve je prazno / 401</td><td>Token je istekao ili baza je resetovana — odjavi se i uloguj ponovo.</td></tr>
+      <tr><td><code>npm ci</code> javlja grešku o verziji Node-a</td><td><code>nvm install 24.15.0 &amp;&amp; nvm use</code>.</td></tr>
+    </table>
+  </section>
+
+  <section id="stop">
+    <h2><span class="num">7</span>Gašenje</h2>
+    <pre><button class="copy">Kopiraj</button><code>docker compose down       <span class="c"># podaci ostaju</span>
+<span class="c"># ng serve: Ctrl+C u oba terminala</span></code></pre>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('button.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.parentElement.querySelector('code').innerText
+        .split('\n').map(function (l) { return l.replace(/\s+#.*$/, ''); })
+        .filter(function (l) { return l.trim() && !l.trim().startsWith('#'); }).join('\n');
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = 'Kopirano'; setTimeout(function () { b.textContent = 'Kopiraj'; }, 1200);
+      });
+    });
+  });
+</script>
+</body>
+</html>

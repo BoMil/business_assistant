@@ -1,6 +1,7 @@
 using System.Security.Authentication;
 using System.Text;
 using Identity.Application.Services;
+using Identity.Application.UseCases.SuperAdminLogin;
 using Identity.Infrastructure.Messaging;
 using Identity.Infrastructure.PushNotifications;
 using MassTransit;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         // Scoped = one instance per HTTP request.
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IJwtProvider, JwtProvider>();
+        services.Configure<SuperAdminOptions>(configuration.GetSection("SuperAdmin"));
 
         // Configure ASP.NET Core to validate incoming JWT tokens on protected endpoints.
         // This middleware runs before the controller/endpoint and rejects requests with invalid tokens.

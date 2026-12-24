@@ -1,0 +1,31 @@
+<header class="head">
+  <h3 class="card-title">{{ 'tenants.firebase.title' | transloco }}</h3>
+  <span class="status-chip" [class.warning]="!configured()">
+    {{ (configured() ? 'tenants.firebase.configured' : 'tenants.firebase.missing') | transloco }}
+  </span>
+  @if (!editing()) {
+    <button mat-stroked-button type="button" (click)="editing.set(true)">
+      <mat-icon>{{ configured() ? 'sync' : 'add' }}</mat-icon>
+      {{ (configured() ? 'tenants.firebase.replace' : 'tenants.firebase.set') | transloco }}
+    </button>
+  }
+</header>
+<p class="hint">
+  {{
+    (configured() ? 'tenants.firebase.configuredHint' : 'tenants.firebase.missingHint') | transloco
+  }}
+</p>
+
+@if (editing()) {
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <app-firebase-fields [form]="form" />
+    <div class="actions">
+      <button mat-button type="button" [disabled]="saving()" (click)="cancel()">
+        {{ 'common.cancel' | transloco }}
+      </button>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        {{ 'common.save' | transloco }}
+      </button>
+    </div>
+  </form>
+}

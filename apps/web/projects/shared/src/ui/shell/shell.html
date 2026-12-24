@@ -1,0 +1,78 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    class="sidebar"
+    [class.collapsed]="collapsed() && !narrow()"
+    [mode]="narrow() ? 'over' : 'side'"
+    [opened]="!narrow() || drawerOpen()"
+    (closedStart)="closeDrawer()"
+  >
+    <div class="brand"><ng-content select="[shellBrand]" /></div>
+    <mat-nav-list>
+      @for (item of navItems(); track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive
+          #active="routerLinkActive"
+          [activated]="active.isActive"
+          [matTooltip]="item.labelKey | transloco"
+          [matTooltipDisabled]="!collapsed() || narrow()"
+          matTooltipPosition="right"
+          (click)="closeDrawer()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.labelKey | transloco }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main">
+    <header class="topbar">
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="'shell.toggleNav' | transloco"
+        (click)="toggleNav()"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+      <h1 class="title"><ng-content select="[shellTitle]" /></h1>
+      <ng-content select="[shellActions]" />
+
+      <button
+        mat-icon-button
+        type="button"
+        [matMenuTriggerFor]="langMenu"
+        [attr.aria-label]="'shell.language' | transloco"
+      >
+        <mat-icon>translate</mat-icon>
+      </button>
+      <mat-menu #langMenu="matMenu">
+        @for (lang of languages; track lang) {
+          <button
+            mat-menu-item
+            type="button"
+            [disabled]="language.active() === lang"
+            (click)="language.use(lang)"
+          >
+            {{ 'shell.languages.' + lang | transloco }}
+          </button>
+        }
+      </mat-menu>
+
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="
+          (theme.mode() === 'dark' ? 'shell.lightMode' : 'shell.darkMode') | transloco
+        "
+        (click)="theme.toggle()"
+      >
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+    </header>
+
+    <main class="content"><ng-content /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

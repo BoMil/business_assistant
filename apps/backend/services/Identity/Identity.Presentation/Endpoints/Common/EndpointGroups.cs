@@ -14,6 +14,15 @@ public static class EndpointGroups
 }
 
 /// <summary>
+/// Authorization policy names, registered in DependencyInjection.SetupPresentationLayer().
+/// </summary>
+public static class AuthPolicies
+{
+    public const string SuperAdmin = "SuperAdmin";
+    public const string TenantAdmin = "TenantAdmin";
+}
+
+/// <summary>
 /// Swagger tag names — group endpoints in the Swagger UI under a named section.
 /// </summary>
 public static class EndpointTags

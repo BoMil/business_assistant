@@ -1,0 +1,545 @@
+{
+  "app": {
+    "name": "Business Assistant",
+    "title": "Administration"
+  },
+  "nav": {
+    "statistics": "Statistics",
+    "events": "Events",
+    "inventory": "Inventory",
+    "clients": "Clients",
+    "users": "Users",
+    "settings": "Settings"
+  },
+  "common": {
+    "all": "All",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "hidePassword": "Hide password",
+    "retry": "Try again",
+    "save": "Save",
+    "showPassword": "Show password"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Deactivated"
+  },
+  "transactions": {
+    "statuses": {
+      "Finished": "Finished",
+      "InProgress": "In progress",
+      "Pending": "Upcoming",
+      "Canceled": "Cancelled"
+    }
+  },
+  "errors": {
+    "validation": "Some fields are invalid. Check the highlighted fields.",
+    "network": "The server cannot be reached. Check your connection and try again.",
+    "forbidden": "You do not have permission for this action.",
+    "notFound": "The requested item was not found.",
+    "server": "Server error. Please try again later.",
+    "unknown": "Something went wrong. Please try again.",
+    "loadFailed": "Data could not be loaded."
+  },
+  "validation": {
+    "required": "Required",
+    "email": "Enter a valid email address",
+    "minlength": "At least {{ min }} characters",
+    "maxlength": "At most {{ max }} characters",
+    "min": "The value cannot be negative",
+    "integer": "Enter a whole number",
+    "quantity": "Enter a whole number, at least 1",
+    "matDatepickerParse": "Enter a valid date",
+    "matTimepickerParse": "Enter a valid time",
+    "hexColor": "Hex color like #1A237E"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Business administration",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "noAccess": "You do not have access to the portal. It is available to owners and administrators only.",
+    "account": "Account",
+    "logout": "Sign out"
+  },
+  "statistics": {
+    "title": "Statistics",
+    "subtitle": "Charged, costs and products for the selected period",
+    "period": {
+      "label": "Period",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "last3Months": "Last 3 months",
+      "thisYear": "This year",
+      "lastYear": "Last year",
+      "custom": "Custom range",
+      "range": "From – to",
+      "start": "Start",
+      "end": "End",
+      "tooLong": "The period can be at most 5 years."
+    },
+    "groupBy": {
+      "label": "Grouping",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "tabs": {
+      "label": "Statistics view",
+      "overview": "Overview",
+      "assets": "Products"
+    },
+    "types": {
+      "label": "Transaction type",
+      "all": "All types",
+      "Rental": "Rental",
+      "Sale": "Sale",
+      "Consumption": "Consumption",
+      "Production": "Production"
+    },
+    "noun": {
+      "events": {
+        "tab": "Events",
+        "count": "Events",
+        "countNote": "Events: {{ count }}",
+        "table": "All events",
+        "column": "Event",
+        "empty": "No events in this period."
+      },
+      "transactions": {
+        "tab": "Transactions",
+        "count": "Transactions",
+        "countNote": "Transactions: {{ count }}",
+        "table": "All transactions",
+        "column": "Transaction",
+        "empty": "No transactions in this period."
+      }
+    },
+    "kpi": {
+      "charged": "Charged",
+      "costs": "Costs",
+      "net": "Net",
+      "chargedHint": "Assets + costs included in the price",
+      "costsHint": "All costs, included in the price or not",
+      "netHint": "Charged − all costs",
+      "countHint": "Excluding cancelled",
+      "vsPrevious": "vs previous period",
+      "noPrevious": "No data for the previous period",
+      "cancelled": "Cancelled: {{ count }}",
+      "totalCharged": "Total charged",
+      "totalCosts": "Total costs",
+      "finished": "Finished only",
+      "assetsOnly": "assets only: {{ amount }}",
+      "included": "included in the price: {{ amount }}",
+      "notIncluded": "not included: {{ amount }}",
+      "finishedCharged": "charged {{ amount }}"
+    },
+    "timeseries": "Charged and costs over time",
+    "byCategory": "Charged by category",
+    "chart": {
+      "timeseries": "Chart of charged, costs and net per {{ groupBy }}, {{ range }}",
+      "byCategory": "Chart of charged by category: {{ items }}"
+    },
+    "noCategoryRevenue": "Nothing charged by category in this period.",
+    "assets": {
+      "title": "Products",
+      "note": "Charged for a product is quantity × price, without costs.",
+      "name": "Product",
+      "category": "Category",
+      "quantity": "Quantity",
+      "revenue": "Charged",
+      "empty": "No products rented or sold in this period."
+    },
+    "bars": {
+      "day": "By day (by start date)",
+      "week": "By week (by start date)",
+      "month": "By month (by start date)"
+    },
+    "table": {
+      "index": "#",
+      "date": "Date",
+      "assets": "Assets",
+      "costs": "Costs",
+      "costsTotal": "Costs total",
+      "included": "included",
+      "noMatches": "Nothing matches the filter.",
+      "status": {
+        "label": "Status",
+        "all": "All",
+        "finished": "Finished",
+        "inProgress": "In progress",
+        "pending": "Upcoming",
+        "canceled": "Cancelled"
+      },
+      "none": "none",
+      "sortBy": "Sort by: {{ column }}"
+    },
+    "uncategorized": "Uncategorized"
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Who has access to your business",
+    "search": "Search by name, email or phone",
+    "empty": "There are no users yet.",
+    "noMatches": "No users match the filters.",
+    "notFound": "This user does not exist.",
+    "backToList": "Back to users",
+    "you": "you",
+    "selfNote": "This is your account. You cannot change your own role or status.",
+    "details": "Details",
+    "fields": {
+      "name": "Name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phoneNumber": "Phone",
+      "password": "Password",
+      "role": "Role",
+      "status": "Status",
+      "createdAt": "Added"
+    },
+    "roles": {
+      "Owner": "Owner",
+      "Admin": "Admin",
+      "Member": "Member"
+    },
+    "roleHint": {
+      "Owner": "Everything, including changing roles",
+      "Admin": "Portal and users, without changing roles",
+      "Member": "Mobile app only"
+    },
+    "add": {
+      "title": "Add user",
+      "submit": "Add",
+      "added": "User {{ name }} added."
+    },
+    "role": {
+      "change": "Change role",
+      "title": "Role of {{ name }}",
+      "changed": "Role of {{ name }} changed."
+    },
+    "status": {
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deactivateTitle": "Deactivate {{ name }}?",
+      "deactivateMessage": "The user will no longer be able to sign in.\nTheir data is kept, and you can activate them again at any time.",
+      "activateTitle": "Activate {{ name }}?",
+      "activateMessage": "The user will be able to sign in again.",
+      "deactivated": "{{ name }} deactivated.",
+      "activated": "{{ name }} activated."
+    }
+  },
+  "paginator": {
+    "itemsPerPage": "Per page:",
+    "next": "Next page",
+    "previous": "Previous page",
+    "first": "First page",
+    "last": "Last page",
+    "range": "{{ start }} – {{ end }} of {{ length }}"
+  },
+  "inventory": {
+    "title": "Inventory",
+    "subtitle": "Products and categories",
+    "tabs": {
+      "label": "Inventory view",
+      "products": "Products",
+      "categories": "Categories"
+    },
+    "uncategorized": "No category",
+    "none": "none",
+    "actions": "Actions",
+    "products": {
+      "search": "Search by name or category",
+      "add": "Add product",
+      "edit": "Edit product",
+      "empty": "No products yet.",
+      "noMatches": "No product matches the search.",
+      "added": "Product {{ name }} was added.",
+      "saved": "Product {{ name }} was saved.",
+      "fields": {
+        "image": "Image",
+        "name": "Name",
+        "category": "Category",
+        "rentalPrice": "Rental price",
+        "salePrice": "Sale price",
+        "stockCount": "Stock",
+        "description": "Description"
+      },
+      "delete": {
+        "title": "Delete product {{ name }}?",
+        "message": "The product is removed from the inventory.\nEvents and transactions it is already part of stay unchanged.",
+        "done": "Product {{ name }} was deleted."
+      },
+      "priceRequired": "Enter a rental price, a sale price or both."
+    },
+    "image": {
+      "pick": "Choose image",
+      "uploading": "Uploading…",
+      "remove": "Remove image",
+      "hint": "JPEG, PNG or WEBP, up to 5 MB.",
+      "type": "Only JPEG, PNG or WEBP images are allowed.",
+      "size": "The image can be at most 5 MB."
+    },
+    "categories": {
+      "add": "Add category",
+      "edit": "Edit category",
+      "empty": "No categories yet.",
+      "added": "Category {{ name }} was added.",
+      "saved": "Category {{ name }} was saved.",
+      "fields": {
+        "name": "Name"
+      },
+      "delete": {
+        "title": "Delete category {{ name }}?",
+        "message": "The products in this category stay in the inventory, without a category.",
+        "done": "Category {{ name }} was deleted."
+      }
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "subtitle": "Contacts of your clients",
+    "search": "Search by name, phone, email or address",
+    "add": "Add client",
+    "edit": "Edit client",
+    "empty": "No clients yet.",
+    "noMatches": "No client matches the search.",
+    "notFound": "This client does not exist.",
+    "backToList": "Back to clients",
+    "details": "Contact",
+    "added": "Client {{ name }} was added.",
+    "saved": "Client {{ name }} was saved.",
+    "fields": {
+      "name": "Name",
+      "phoneNumber": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "description": "Description"
+    },
+    "delete": {
+      "title": "Delete client {{ name }}?",
+      "message": {
+        "events": "The client is deleted permanently.\nTheir events stay, without a client.",
+        "transactions": "The client is deleted permanently.\nTheir transactions stay, without a client."
+      },
+      "done": "Client {{ name }} was deleted.",
+      "withTransactions": {
+        "events": "The client is deleted permanently.\nThis client has {{ count }} event(s). They stay saved, but will no longer show which client they belonged to.",
+        "transactions": "The client is deleted permanently.\nThis client has {{ count }} transaction(s). They stay saved, but will no longer show which client they belonged to."
+      },
+      "unavailable": {
+        "events": "Delete is available once the client's events have loaded.",
+        "transactions": "Delete is available once the client's transactions have loaded."
+      }
+    },
+    "transactions": {
+      "events": {
+        "title": "Client's events",
+        "column": "Event",
+        "empty": "This client has no events yet."
+      },
+      "transactions": {
+        "title": "Client's transactions",
+        "column": "Transaction",
+        "empty": "This client has no transactions yet."
+      },
+      "date": "Date",
+      "status": "Status",
+      "charged": "Charged",
+      "net": "Net",
+      "none": "none"
+    }
+  },
+  "events": {
+    "noun": {
+      "events": {
+        "title": "Events",
+        "subtitle": "All events, as a table or a calendar",
+        "add": "Add event",
+        "column": "Event",
+        "empty": "No events match the filters.",
+        "notFound": "This event does not exist.",
+        "backToList": "Back to events"
+      },
+      "transactions": {
+        "title": "Transactions",
+        "subtitle": "All transactions, as a table or a calendar",
+        "add": "Add transaction",
+        "column": "Transaction",
+        "empty": "No transactions match the filters.",
+        "notFound": "This transaction does not exist.",
+        "backToList": "Back to transactions"
+      }
+    },
+    "view": {
+      "label": "View",
+      "table": "Table",
+      "calendar": "Calendar"
+    },
+    "calendar": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "note": "The calendar shows only items with a start and an end, cancelled ones included."
+    },
+    "filters": {
+      "search": "Search by title or address",
+      "period": "Period (start date)",
+      "start": "From",
+      "end": "To",
+      "clearPeriod": "Clear period",
+      "status": "Status",
+      "client": "Client"
+    },
+    "fields": {
+      "type": "Type",
+      "title": "Title",
+      "date": "Date",
+      "from": "Start",
+      "to": "End",
+      "time": "Time",
+      "client": "Client",
+      "status": "Status",
+      "location": "Location",
+      "description": "Description"
+    },
+    "none": "none",
+    "noClient": "No client",
+    "openInMaps": "Open in maps",
+    "details": "Details",
+    "yes": "Yes",
+    "no": "No",
+    "assets": {
+      "title": "Assets",
+      "name": "Product",
+      "quantity": "Quantity",
+      "price": "Price",
+      "lineTotal": "Total",
+      "add": "Add product",
+      "remove": "Remove product",
+      "required": "Add at least one product."
+    },
+    "costs": {
+      "title": "Costs",
+      "name": "Cost name",
+      "amount": "Amount",
+      "included": "Included in price",
+      "empty": "No costs.",
+      "add": "Add cost",
+      "remove": "Remove cost"
+    },
+    "totals": {
+      "title": "Totals",
+      "assetsValue": "Assets value",
+      "includedCosts": "Costs included in price",
+      "notIncludedCosts": "Costs not included in price",
+      "charged": "Charged",
+      "costsTotal": "Total costs",
+      "net": "Net"
+    },
+    "cancel": {
+      "action": {
+        "events": "Cancel event",
+        "transactions": "Cancel transaction"
+      },
+      "confirm": {
+        "events": "Yes, cancel event",
+        "transactions": "Yes, cancel transaction"
+      },
+      "title": {
+        "events": "Cancel event {{ title }}?",
+        "transactions": "Cancel transaction {{ title }}?"
+      },
+      "message": {
+        "events": "The event stays saved as cancelled and no longer counts in the statistics.\nA cancelled event cannot be edited.",
+        "transactions": "The transaction stays saved as cancelled and no longer counts in the statistics.\nA cancelled transaction cannot be edited."
+      },
+      "done": {
+        "events": "Event {{ title }} was cancelled.",
+        "transactions": "Transaction {{ title }} was cancelled."
+      }
+    },
+    "delete": {
+      "confirm": {
+        "events": "Yes, delete event",
+        "transactions": "Yes, delete transaction"
+      },
+      "title": {
+        "events": "Delete event {{ title }}?",
+        "transactions": "Delete transaction {{ title }}?"
+      },
+      "message": {
+        "events": "The event is deleted permanently, with all its assets and costs.",
+        "transactions": "The transaction is deleted permanently, with all its assets and costs."
+      },
+      "done": {
+        "events": "Event {{ title }} was deleted.",
+        "transactions": "Transaction {{ title }} was deleted."
+      }
+    },
+    "form": {
+      "add": {
+        "events": "New event",
+        "transactions": "New transaction"
+      },
+      "edit": {
+        "events": "Edit event",
+        "transactions": "Edit transaction"
+      },
+      "added": {
+        "events": "Event {{ title }} was added.",
+        "transactions": "Transaction {{ title }} was added."
+      },
+      "saved": {
+        "events": "Event {{ title }} was saved.",
+        "transactions": "Transaction {{ title }} was saved."
+      },
+      "canceled": {
+        "events": "A cancelled event cannot be edited.",
+        "transactions": "A cancelled transaction cannot be edited."
+      },
+      "dateOrder": "The end must be after the start"
+    }
+  },
+  "location": {
+    "clear": "Clear location",
+    "pickSuggestion": "Pick an address from the suggestions",
+    "unavailable": "Maps is not set up, so the location cannot be changed here.",
+    "failed": "Address search is not working right now. Please try again."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Your account’s name, branding and currency.",
+    "fields": {
+      "name": "Name",
+      "currency": "Currency",
+      "primaryColor": "Primary color",
+      "accentColor": "Accent color",
+      "errorColor": "Error color"
+    },
+    "logo": {
+      "pick": "Choose logo",
+      "uploading": "Uploading…",
+      "remove": "Remove logo",
+      "hint": "JPEG, PNG or WEBP, up to 5 MB.",
+      "type": "Only JPEG, PNG or WEBP images are allowed.",
+      "size": "The image can be at most 5 MB."
+    },
+    "currencyNote": "Changing the currency does not convert existing amounts — only the currency label changes.",
+    "mobileNote": "The mobile app gets the new colors and logo only with its next build.",
+    "preview": {
+      "title": "Preview",
+      "sampleName": "Company name",
+      "kpi": "Charged",
+      "chip": "Label",
+      "error": "Error message",
+      "button": "Button",
+      "errorHint": "The error color is used by the mobile app."
+    },
+    "unsaved": "Unsaved changes",
+    "saved": "Settings saved."
+  }
+}

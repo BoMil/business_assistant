@@ -1,0 +1,31 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-2);
+  min-width: 0;
+}
+
+.logo {
+  --avatar-size: 32px;
+}
+
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ba-space-1);
+  padding: var(--ba-space-2) var(--ba-space-3);
+}
+
+.account-name {
+  font-weight: var(--ba-weight-semibold);
+}
+
+.account-meta {
+  color: var(--ba-text-muted);
+  font-size: var(--ba-text-sm);
+}

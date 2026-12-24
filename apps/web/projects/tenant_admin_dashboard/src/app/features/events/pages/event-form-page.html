@@ -1,0 +1,219 @@
+<a mat-button [routerLink]="id() ? ['/events', id()] : '/events'" class="back">
+  <mat-icon>arrow_back</mat-icon>{{ 'common.cancel' | transloco }}
+</a>
+
+@if (id() && existing.error()) {
+  <section class="ba-card empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="existing.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </section>
+} @else if (id() && !existing.hasValue()) {
+  <div class="ba-skeleton header-skeleton"></div>
+  <div class="ba-card"><div class="ba-skeleton block-skeleton"></div></div>
+} @else if (existing.value()?.status === 'Canceled') {
+  <section class="ba-card empty-state">
+    <mat-icon>event_busy</mat-icon>
+    <p>{{ 'events.form.canceled.' + noun() | transloco }}</p>
+  </section>
+} @else {
+  <header class="page-header">
+    <h2 class="page-title">
+      {{ 'events.form.' + (id() ? 'edit' : 'add') + '.' + noun() | transloco }}
+    </h2>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <section class="ba-card">
+      <h3 class="card-title">{{ 'events.details' | transloco }}</h3>
+      <div class="grid">
+        @if (!id() && typeOptions().length > 1) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'events.fields.type' | transloco }}</mat-label>
+            <mat-select formControlName="type">
+              @for (t of typeOptions(); track t) {
+                <mat-option [value]="t">{{ 'statistics.types.' + t | transloco }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>{{ 'events.fields.title' | transloco }}</mat-label>
+          <input matInput maxlength="200" formControlName="title" />
+          <mat-error>{{ form.controls.title.errors | fieldError }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{
+            (withEnd() ? 'events.fields.from' : 'events.fields.date') | transloco
+          }}</mat-label>
+          <input matInput [matDatepicker]="fromDate" formControlName="fromDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromDate" />
+          <mat-datepicker #fromDate />
+          <mat-error>{{ form.controls.fromDate.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'events.fields.time' | transloco }}</mat-label>
+          <input matInput [matTimepicker]="fromTime" formControlName="fromTime" />
+          <mat-timepicker-toggle matIconSuffix [for]="fromTime" />
+          <mat-timepicker #fromTime />
+          <mat-error>{{ form.controls.fromTime.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        @if (withEnd()) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'events.fields.to' | transloco }}</mat-label>
+            <input
+              matInput
+              [matDatepicker]="toDate"
+              formControlName="toDate"
+              [errorStateMatcher]="endErrors"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="toDate" />
+            <mat-datepicker #toDate />
+            <mat-error>
+              @if (form.controls.toDate.errors) {
+                {{ form.controls.toDate.errors | fieldError }}
+              } @else {
+                {{ 'events.form.dateOrder' | transloco }}
+              }
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'events.fields.time' | transloco }}</mat-label>
+            <input
+              matInput
+              [matTimepicker]="toTime"
+              formControlName="toTime"
+              [errorStateMatcher]="endErrors"
+            />
+            <mat-timepicker-toggle matIconSuffix [for]="toTime" />
+            <mat-timepicker #toTime />
+            <mat-error>{{ form.controls.toTime.errors | fieldError }}</mat-error>
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>{{ 'events.fields.client' | transloco }}</mat-label>
+          <mat-select formControlName="clientId">
+            <mat-option [value]="null">{{ 'events.noClient' | transloco }}</mat-option>
+            @for (c of clients(); track c.id) {
+              <mat-option [value]="c.id">{{ c.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>{{ 'events.fields.description' | transloco }}</mat-label>
+          <textarea matInput rows="3" maxlength="1000" formControlName="description"></textarea>
+          <mat-error>{{ form.controls.description.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <app-location-field class="wide" label="events.fields.location" [(value)]="location" />
+      </div>
+    </section>
+
+    <section class="ba-card" formArrayName="assets">
+      <h3 class="card-title">{{ 'events.assets.title' | transloco }}</h3>
+      @for (line of form.controls.assets.controls; track line; let i = $index) {
+        <div class="line" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="grow">
+            <mat-label>{{ 'events.assets.name' | transloco }}</mat-label>
+            <mat-select formControlName="assetId" (selectionChange)="pickAsset(line)">
+              @for (o of assetOptions(); track o.id) {
+                <mat-option
+                  [value]="o.id"
+                  [disabled]="o.id !== line.controls.assetId.value && usedAssets().has(o.id)"
+                  >{{ o.name }}</mat-option
+                >
+              }
+            </mat-select>
+            <mat-error>{{ line.controls.assetId.errors | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="small">
+            <mat-label>{{ 'events.assets.quantity' | transloco }}</mat-label>
+            <input matInput type="number" min="1" step="1" formControlName="quantity" />
+            <mat-error>{{ line.controls.quantity.errors | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="small">
+            <mat-label>{{ 'events.assets.price' | transloco }}</mat-label>
+            <input matInput type="number" min="0" formControlName="price" />
+            <mat-error>{{ line.controls.price.errors | fieldError }}</mat-error>
+          </mat-form-field>
+          <span class="line-total ba-figure">{{
+            money().format((line.controls.quantity.value ?? 0) * (line.controls.price.value ?? 0))
+          }}</span>
+          <button
+            mat-icon-button
+            type="button"
+            class="danger"
+            [matTooltip]="'events.assets.remove' | transloco"
+            [attr.aria-label]="'events.assets.remove' | transloco"
+            (click)="form.controls.assets.removeAt(i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      @if (form.controls.assets.hasError('required') && form.controls.assets.touched) {
+        <p class="error" role="alert">{{ 'events.assets.required' | transloco }}</p>
+      }
+      <button mat-stroked-button type="button" (click)="addAsset()">
+        <mat-icon>add</mat-icon>{{ 'events.assets.add' | transloco }}
+      </button>
+    </section>
+
+    <section class="ba-card" formArrayName="costs">
+      <h3 class="card-title">{{ 'events.costs.title' | transloco }}</h3>
+      @for (line of form.controls.costs.controls; track line; let i = $index) {
+        <div class="line" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="grow">
+            <mat-label>{{ 'events.costs.name' | transloco }}</mat-label>
+            <input matInput maxlength="200" formControlName="title" />
+            <mat-error>{{ line.controls.title.errors | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="small">
+            <mat-label>{{ 'events.costs.amount' | transloco }}</mat-label>
+            <input matInput type="number" min="0" formControlName="cost" />
+            <mat-error>{{ line.controls.cost.errors | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-checkbox formControlName="isIncludedInTotalCost">
+            {{ 'events.costs.included' | transloco }}
+          </mat-checkbox>
+          <button
+            mat-icon-button
+            type="button"
+            class="danger"
+            [matTooltip]="'events.costs.remove' | transloco"
+            [attr.aria-label]="'events.costs.remove' | transloco"
+            (click)="form.controls.costs.removeAt(i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button mat-stroked-button type="button" (click)="addCost()">
+        <mat-icon>add</mat-icon>{{ 'events.costs.add' | transloco }}
+      </button>
+    </section>
+
+    <section class="ba-card">
+      <h3 class="card-title">{{ 'events.totals.title' | transloco }}</h3>
+      <app-totals-block [totals]="totals()" [money]="money()" />
+    </section>
+
+    @if (saveError(); as e) {
+      <div class="save-error" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ 'key' in e ? (e.key | transloco) : e.text }}</span>
+      </div>
+    }
+    <div class="form-actions">
+      <a mat-button [routerLink]="id() ? ['/events', id()] : '/events'">
+        {{ 'common.cancel' | transloco }}
+      </a>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        {{ 'common.save' | transloco }}
+      </button>
+    </div>
+  </form>
+}

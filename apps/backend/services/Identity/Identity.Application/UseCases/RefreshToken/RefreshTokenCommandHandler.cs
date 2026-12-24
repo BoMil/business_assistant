@@ -21,6 +21,9 @@ internal sealed class RefreshTokenCommandHandler(
         if (user is null || !user.IsActive)
             return Result.Fail("User not found or deactivated.");
 
+        if (!user.Tenant.IsActive)
+            return Result.Fail("Tenant is deactivated.");
+
         existing.Revoke();
 
         var newAccessToken = jwtProvider.GenerateAccessToken(user);

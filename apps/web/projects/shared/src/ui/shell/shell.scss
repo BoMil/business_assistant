@@ -1,0 +1,68 @@
+:host {
+  --shell-sidebar-width: 248px;
+  --shell-sidebar-collapsed-width: 72px;
+  --shell-bar-height: 64px;
+
+  display: block;
+  height: 100%;
+}
+
+.shell {
+  height: 100%;
+  background: var(--ba-bg);
+}
+
+.sidebar {
+  width: var(--shell-sidebar-width);
+  border-right: 1px solid var(--ba-border);
+  background: var(--ba-surface);
+  transition: width 160ms ease;
+
+  &.collapsed {
+    width: var(--shell-sidebar-collapsed-width);
+
+    [matListItemTitle],
+    .brand {
+      visibility: hidden;
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  height: var(--shell-bar-height);
+  padding: 0 var(--ba-space-4);
+  font-size: var(--ba-text-lg);
+  font-weight: var(--ba-weight-semibold);
+  white-space: nowrap;
+}
+
+mat-nav-list a {
+  margin: 0 var(--ba-space-2);
+  border-radius: var(--ba-radius-md);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ba-space-1);
+  height: var(--shell-bar-height);
+  padding: 0 var(--ba-space-3);
+  background: var(--ba-surface);
+  border-bottom: 1px solid var(--ba-border);
+}
+
+.title {
+  flex: 1;
+  margin: 0 0 0 var(--ba-space-2);
+  font-size: var(--ba-text-lg);
+  font-weight: var(--ba-weight-semibold);
+}
+
+.content {
+  padding: var(--ba-space-4);
+}

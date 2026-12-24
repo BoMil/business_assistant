@@ -1,0 +1,56 @@
+// The exact period, right under the filter.
+.range {
+  margin: calc(-1 * var(--ba-space-2)) 0 var(--ba-space-3);
+  color: var(--ba-text-muted);
+  font-size: var(--ba-text-sm);
+}
+
+.types {
+  display: block;
+  margin-bottom: var(--ba-space-3);
+}
+
+.panel {
+  display: block;
+  padding-top: var(--ba-space-3);
+}
+
+.section {
+  margin-bottom: var(--ba-space-3);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ba-space-3);
+  margin-bottom: var(--ba-space-3);
+
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+.chart-skeleton {
+  height: var(--ba-chart-height);
+}
+
+.chart-empty {
+  box-sizing: border-box;
+  justify-content: center;
+  height: var(--ba-chart-height);
+}
+
+.note {
+  margin: calc(-1 * var(--ba-space-2)) 0 var(--ba-space-3);
+  color: var(--ba-text-muted);
+  font-size: var(--ba-text-sm);
+}
+
+.bars-skeleton {
+  height: calc(4 * var(--ba-space-5));
+}
+
+.row-skeleton {
+  height: 44px;
+  margin-bottom: var(--ba-space-2);
+}

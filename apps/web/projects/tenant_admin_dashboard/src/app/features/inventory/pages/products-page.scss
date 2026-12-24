@@ -1,0 +1,65 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ba-space-3);
+  margin-bottom: var(--ba-space-3);
+
+  .search {
+    flex: 1 1 240px;
+  }
+}
+
+table {
+  background: transparent;
+}
+
+.loading {
+  opacity: 0.6;
+}
+
+.thumb {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ba-radius-sm);
+  object-fit: cover;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--ba-surface-muted);
+  color: var(--ba-text-muted);
+}
+
+.name {
+  font-weight: var(--ba-weight-medium);
+}
+
+.muted {
+  color: var(--ba-text-muted);
+}
+
+.figure {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.danger {
+  color: var(--ba-error);
+}
+
+mat-paginator {
+  background: transparent;
+}
+
+.row-skeleton {
+  height: 44px;
+  margin-bottom: var(--ba-space-2);
+}

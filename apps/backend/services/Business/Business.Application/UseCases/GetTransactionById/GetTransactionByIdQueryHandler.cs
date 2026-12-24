@@ -15,7 +15,7 @@ internal sealed class GetTransactionByIdQueryHandler(IUnitOfWorkBusiness unitOfW
         if (transaction is null)
             return Result.Fail(new NotFoundError($"Transaction '{request.Id}' not found."));
 
-        var dto = await TransactionMapper.ToDtoAsync(transaction, unitOfWork.Assets, request.TenantId, DateTime.UtcNow, cancellationToken);
+        var dto = await TransactionMapper.ToDtoAsync(transaction, unitOfWork.Assets, unitOfWork.Clients, request.TenantId, DateTime.UtcNow, cancellationToken);
         return Result.Ok(dto);
     }
 }

@@ -1,0 +1,192 @@
+<a mat-button routerLink="/events" class="back">
+  <mat-icon>arrow_back</mat-icon>{{ 'events.noun.' + noun() + '.title' | transloco }}
+</a>
+
+@if (notFound()) {
+  <section class="ba-card empty-state">
+    <mat-icon>search_off</mat-icon>
+    <p>{{ 'events.noun.' + noun() + '.notFound' | transloco }}</p>
+    <a mat-stroked-button routerLink="/events">{{
+      'events.noun.' + noun() + '.backToList' | transloco
+    }}</a>
+  </section>
+} @else if (transaction.error()) {
+  <section class="ba-card empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="transaction.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </section>
+} @else if (transaction.hasValue() && totals(); as totals) {
+  @let t = transaction.value();
+  <header class="page-header">
+    <div class="heading">
+      <h2 class="page-title">{{ t.title }}</h2>
+      @if (t.status) {
+        <span
+          class="status-chip"
+          [class.primary]="t.status === 'InProgress'"
+          [class.warning]="t.status === 'Pending'"
+          [class.error]="t.status === 'Canceled'"
+        >
+          {{ 'transactions.statuses.' + t.status | transloco }}
+        </span>
+      }
+    </div>
+    <div class="actions">
+      @if (t.status !== 'Canceled') {
+        <a mat-stroked-button routerLink="edit">
+          <mat-icon>edit</mat-icon>{{ 'common.edit' | transloco }}
+        </a>
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(t)">
+          <mat-icon>event_busy</mat-icon>{{ 'events.cancel.action.' + noun() | transloco }}
+        </button>
+      }
+      <button
+        mat-stroked-button
+        type="button"
+        class="danger"
+        [disabled]="busy()"
+        (click)="remove(t)"
+      >
+        <mat-icon>delete</mat-icon>{{ 'common.delete' | transloco }}
+      </button>
+    </div>
+  </header>
+
+  <section class="ba-card">
+    <h3 class="card-title">{{ 'events.details' | transloco }}</h3>
+    <dl class="details">
+      <div>
+        <dt>{{ 'events.fields.type' | transloco }}</dt>
+        <dd>{{ 'statistics.types.' + t.type | transloco }}</dd>
+      </div>
+      <div>
+        <dt>{{ (t.to ? 'events.fields.from' : 'events.fields.date') | transloco }}</dt>
+        <dd>{{ t.from ? formatDate(t.from) : '—' }}</dd>
+      </div>
+      @if (t.to) {
+        <div>
+          <dt>{{ 'events.fields.to' | transloco }}</dt>
+          <dd>{{ formatDate(t.to) }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'events.fields.client' | transloco }}</dt>
+        <dd>
+          @if (t.clientId && t.clientName) {
+            <a class="link" [routerLink]="['/clients', t.clientId]">{{ t.clientName }}</a>
+          } @else {
+            {{ 'events.noClient' | transloco }}
+          }
+        </dd>
+      </div>
+      @if (t.locationAddress) {
+        <div>
+          <dt>{{ 'events.fields.location' | transloco }}</dt>
+          <dd>
+            {{ t.locationAddress }}
+            @if (mapsUrl(); as url) {
+              <a class="link maps" [href]="url" target="_blank" rel="noopener noreferrer">
+                {{ 'events.openInMaps' | transloco }}<mat-icon inline>open_in_new</mat-icon>
+              </a>
+            }
+          </dd>
+        </div>
+      }
+      @if (t.description) {
+        <div class="wide">
+          <dt>{{ 'events.fields.description' | transloco }}</dt>
+          <dd class="description">{{ t.description }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="ba-card">
+    <h3 class="card-title">{{ 'events.assets.title' | transloco }}</h3>
+    <div class="table-wrap">
+      <table
+        mat-table
+        [dataSource]="t.assets"
+        [attr.aria-label]="'events.assets.title' | transloco"
+      >
+        <ng-container matColumnDef="assetName">
+          <th mat-header-cell *matHeaderCellDef>{{ 'events.assets.name' | transloco }}</th>
+          <td mat-cell *matCellDef="let a" class="name">{{ a.assetName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef class="figure">
+            {{ 'events.assets.quantity' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let a" class="figure ba-figure">
+            {{ count().format(a.quantity) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="price">
+          <th mat-header-cell *matHeaderCellDef class="figure">
+            {{ 'events.assets.price' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let a" class="figure ba-figure">
+            {{ money().format(a.price) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lineTotal">
+          <th mat-header-cell *matHeaderCellDef class="figure">
+            {{ 'events.assets.lineTotal' | transloco }}
+          </th>
+          <td mat-cell *matCellDef="let a" class="figure ba-figure">
+            {{ money().format(a.quantity * a.price) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="assetColumns"></tr>
+        <tr mat-row *matRowDef="let a; columns: assetColumns"></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="ba-card">
+    <h3 class="card-title">{{ 'events.costs.title' | transloco }}</h3>
+    @if (t.costs.length === 0) {
+      <p class="muted">{{ 'events.costs.empty' | transloco }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table
+          mat-table
+          [dataSource]="t.costs"
+          [attr.aria-label]="'events.costs.title' | transloco"
+        >
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>{{ 'events.costs.name' | transloco }}</th>
+            <td mat-cell *matCellDef="let c" class="name">{{ c.title }}</td>
+          </ng-container>
+          <ng-container matColumnDef="cost">
+            <th mat-header-cell *matHeaderCellDef class="figure">
+              {{ 'events.costs.amount' | transloco }}
+            </th>
+            <td mat-cell *matCellDef="let c" class="figure ba-figure">
+              {{ money().format(c.cost) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="included">
+            <th mat-header-cell *matHeaderCellDef>{{ 'events.costs.included' | transloco }}</th>
+            <td mat-cell *matCellDef="let c">
+              {{ (c.isIncludedInTotalCost ? 'events.yes' : 'events.no') | transloco }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="costColumns"></tr>
+          <tr mat-row *matRowDef="let c; columns: costColumns"></tr>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="ba-card">
+    <h3 class="card-title">{{ 'events.totals.title' | transloco }}</h3>
+    <app-totals-block [totals]="totals" [money]="money()" [colorNet]="t.status !== 'Canceled'" />
+  </section>
+} @else {
+  <div class="ba-skeleton header-skeleton"></div>
+  <div class="ba-card"><div class="ba-skeleton block-skeleton"></div></div>
+}

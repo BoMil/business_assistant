@@ -28,6 +28,11 @@
               {
                 "glob": "**/*",
                 "input": "projects/super_admin_dashboard/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "projects/shared/src/ui/i18n",
+                "output": "i18n/shared"
               }
             ],
             "styles": ["projects/super_admin_dashboard/src/styles.scss"]
@@ -37,7 +42,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "600kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -51,7 +56,13 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/super_admin_dashboard/src/environments/environment.ts",
+                  "with": "projects/super_admin_dashboard/src/environments/environment.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -66,7 +77,10 @@
               "buildTarget": "super_admin_dashboard:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4200
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"
@@ -79,6 +93,144 @@
               "projects/super_admin_dashboard/**/*.html"
             ],
             "eslintConfig": "projects/super_admin_dashboard/eslint.config.js"
+          }
+        }
+      }
+    },
+    "shared": {
+      "projectType": "library",
+      "root": "projects/shared",
+      "sourceRoot": "projects/shared/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/shared/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/shared/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/shared/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/shared/**/*.ts", "projects/shared/**/*.html"],
+            "eslintConfig": "projects/shared/eslint.config.js"
+          }
+        }
+      }
+    },
+    "tenant_admin_dashboard": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/tenant_admin_dashboard",
+      "sourceRoot": "projects/tenant_admin_dashboard/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/tenant_admin_dashboard/src/main.ts",
+            "tsConfig": "projects/tenant_admin_dashboard/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/tenant_admin_dashboard/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "projects/shared/src/ui/i18n",
+                "output": "i18n/shared"
+              }
+            ],
+            "styles": ["projects/tenant_admin_dashboard/src/styles.scss"]
+          },
+          "configurations": {
+            "production": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "projects/tenant_admin_dashboard/public",
+                  "ignore": ["maps-config.json"]
+                },
+                {
+                  "glob": "*.json",
+                  "input": "projects/shared/src/ui/i18n",
+                  "output": "i18n/shared"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "600kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/tenant_admin_dashboard/src/environments/environment.ts",
+                  "with": "projects/tenant_admin_dashboard/src/environments/environment.development.ts"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "tenant_admin_dashboard:build:production"
+            },
+            "development": {
+              "buildTarget": "tenant_admin_dashboard:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4201
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["projects/tenant_admin_dashboard/src/test-setup.ts"]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/tenant_admin_dashboard/**/*.ts",
+              "projects/tenant_admin_dashboard/**/*.html"
+            ],
+            "eslintConfig": "projects/tenant_admin_dashboard/eslint.config.js"
           }
         }
       }

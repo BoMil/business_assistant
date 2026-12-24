@@ -1,0 +1,163 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">{{ 'statistics.title' | transloco }}</h2>
+    <p class="page-subtitle">{{ 'statistics.subtitle' | transloco }}</p>
+  </div>
+</header>
+
+<app-period-filter [period]="selected()" (paramsChange)="navigate($event)" />
+<p class="range ba-figure">{{ rangeLabel() }}</p>
+
+@if (typeChips().length > 0) {
+  <mat-chip-listbox multiple class="types" [attr.aria-label]="'statistics.types.label' | transloco">
+    <mat-chip-option
+      [selected]="selectedTypes().length === 0"
+      [selectable]="selectedTypes().length > 0"
+      (selectionChange)="$event.isUserInput && navigate({ types: null })"
+    >
+      {{ 'statistics.types.all' | transloco }}
+    </mat-chip-option>
+    @for (type of typeChips(); track type) {
+      <mat-chip-option
+        [selected]="selectedTypes().includes(type)"
+        (selectionChange)="$event.isUserInput && setType(type, $event.selected)"
+      >
+        {{ 'statistics.types.' + type | transloco }}
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+}
+
+<nav mat-tab-nav-bar [tabPanel]="panel" [attr.aria-label]="'statistics.tabs.label' | transloco">
+  @for (t of tabs; track t) {
+    <a
+      mat-tab-link
+      routerLink="."
+      queryParamsHandling="merge"
+      [queryParams]="{ tab: t }"
+      [active]="activeTab() === t"
+    >
+      {{
+        (t === 'events' ? 'statistics.noun.' + noun() + '.tab' : 'statistics.tabs.' + t) | transloco
+      }}
+    </a>
+  }
+</nav>
+
+<mat-tab-nav-panel #panel class="panel">
+  @if (failed()) {
+    <section class="ba-card empty-state">
+      <mat-icon>cloud_off</mat-icon>
+      <p>{{ 'errors.loadFailed' | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="retry()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </section>
+  } @else {
+    @switch (activeTab()) {
+      @case ('overview') {
+        <app-kpi-cards [cards]="overviewCards()" />
+
+        @if (summary.hasValue() && summary.value().eventCount === 0) {
+          <section class="ba-card empty-state">
+            <mat-icon>event_busy</mat-icon>
+            <p>{{ 'statistics.noun.' + noun() + '.empty' | transloco }}</p>
+          </section>
+        } @else {
+          <article class="ba-card">
+            <h3 class="card-title">{{ 'statistics.timeseries' | transloco }}</h3>
+            @if (timeseries.hasValue()) {
+              @defer (on viewport) {
+                <lib-chart [options]="timeseriesOptions()" [ariaLabel]="timeseriesLabel()" />
+              } @placeholder {
+                <div class="ba-skeleton chart-skeleton"></div>
+              }
+            } @else {
+              <div class="ba-skeleton chart-skeleton"></div>
+            }
+          </article>
+        }
+      }
+      @case ('events') {
+        <app-kpi-cards [cards]="eventsCards()" />
+
+        @if (!timeseries.hasValue()) {
+          <div class="ba-card section"><div class="ba-skeleton bars-skeleton"></div></div>
+        } @else if (bars().length > 0) {
+          <section class="ba-card section">
+            <h3 class="card-title">
+              {{ 'statistics.bars.' + selected().groupBy | transloco }}
+            </h3>
+            <app-period-bars [bars]="bars()" [groupBy]="selected().groupBy" [money]="money()" />
+          </section>
+        }
+
+        <section class="ba-card">
+          <h3 class="card-title">{{ 'statistics.noun.' + noun() + '.table' | transloco }}</h3>
+          @if (!transactions.hasValue()) {
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <div class="ba-skeleton row-skeleton"></div>
+            }
+          } @else if (transactions.value().items.length === 0) {
+            <div class="empty-state">
+              <mat-icon>event_busy</mat-icon>
+              <p>{{ 'statistics.noun.' + noun() + '.empty' | transloco }}</p>
+            </div>
+          } @else {
+            <app-transactions-table
+              [items]="transactions.value().items"
+              [status]="statusFilter()"
+              [money]="money()"
+              [noun]="noun()"
+              (statusChange)="setStatus($event)"
+            />
+          }
+        </section>
+      }
+      @case ('assets') {
+        @if (assets.hasValue() && assets.value().assets.length === 0) {
+          <section class="ba-card empty-state">
+            <mat-icon>inventory_2</mat-icon>
+            <p>{{ 'statistics.assets.empty' | transloco }}</p>
+          </section>
+        } @else {
+          <section class="charts">
+            <article class="ba-card">
+              <h3 class="card-title">{{ 'statistics.byCategory' | transloco }}</h3>
+              @if (assets.hasValue() && categoryTotal() === 0) {
+                <div class="empty-state chart-empty">
+                  <mat-icon>donut_large</mat-icon>
+                  <p>{{ 'statistics.noCategoryRevenue' | transloco }}</p>
+                </div>
+              } @else if (assets.hasValue()) {
+                @defer (on viewport) {
+                  <lib-chart [options]="categoryOptions()" [ariaLabel]="categoryLabel()" />
+                } @placeholder {
+                  <div class="ba-skeleton chart-skeleton"></div>
+                }
+              } @else {
+                <div class="ba-skeleton chart-skeleton"></div>
+              }
+            </article>
+
+            <article class="ba-card">
+              <h3 class="card-title">{{ 'statistics.assets.title' | transloco }}</h3>
+              <p class="note">{{ 'statistics.assets.note' | transloco }}</p>
+              @if (assets.hasValue()) {
+                <app-assets-table
+                  [assets]="assets.value().assets"
+                  [money]="money()"
+                  [noun]="noun()"
+                />
+              } @else {
+                @for (i of [1, 2, 3, 4, 5]; track i) {
+                  <div class="ba-skeleton row-skeleton"></div>
+                }
+              }
+            </article>
+          </section>
+        }
+      }
+    }
+  }
+</mat-tab-nav-panel>

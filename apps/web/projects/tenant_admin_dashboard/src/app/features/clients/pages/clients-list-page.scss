@@ -1,0 +1,40 @@
+.search {
+  width: 100%;
+  margin-bottom: var(--ba-space-3);
+}
+
+table {
+  background: transparent;
+}
+
+.row {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-muted);
+  }
+}
+
+.name {
+  color: inherit;
+  font-weight: var(--ba-weight-medium);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: var(--ba-text-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.row-skeleton {
+  height: 44px;
+  margin-bottom: var(--ba-space-2);
+}

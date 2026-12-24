@@ -109,6 +109,25 @@ This is picked up automatically when running in the `Development` environment (t
 
 When running via `docker compose` instead, the container can't see your host's user-secrets, so the same connection string is passed via the gitignored `.env` file (see "Whole backend stack" above) — `docker-compose.override.yml` maps it to `BlobStorage__ConnectionString`.
 
+## Super Admin
+
+The super-admin dashboard logs in with `POST /identity/auth/super-admin/login`. There is one account, and it is configured, not stored in the database: `SuperAdmin:Email` and `SuperAdmin:PasswordHash` (a BCrypt hash, verified by Identity's existing `PasswordHasher`). `appsettings.json` has placeholders; set real values per environment the same way as the other secrets (`dotnet user-secrets` locally, Key Vault in production).
+
+To get a hash for a new password, use `htpasswd` (built into macOS; on Linux it is in `apache2-utils`):
+
+```bash
+htpasswd -bnBC 11 "" 'your-new-password' | tr -d ':\n'
+# → $2y$11$...   (paste this as SuperAdmin:PasswordHash)
+```
+
+```bash
+cd apps/backend/services/Identity/Identity.API
+dotnet user-secrets set "SuperAdmin:Email" "you@example.com"
+dotnet user-secrets set "SuperAdmin:PasswordHash" '$2y$11$...'
+```
+
+Use single quotes in the shell — the hash contains `$`. In `docker-compose` environment entries every `$` must be written as `$$`.
+
 ## Error Tracking (Sentry)
 
 Identity and Business report unhandled exceptions and `LogError`/`LogCritical` calls to a shared backend Sentry project (via `Sentry.AspNetCore`, wired through `Shared.Presentation`'s `UseSentryIfEnabled()`) — `ServerName` is set to `"Identity"`/`"Business"` so events are distinguishable in the dashboard. **It's disabled in the `Development` environment**, so it won't fire during ordinary local development even with a DSN configured.

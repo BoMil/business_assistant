@@ -1,0 +1,259 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">{{ 'events.noun.' + noun() + '.title' | transloco }}</h2>
+    <p class="page-subtitle">{{ 'events.noun.' + noun() + '.subtitle' | transloco }}</p>
+  </div>
+  <div class="header-actions">
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      [value]="activeView()"
+      [attr.aria-label]="'events.view.label' | transloco"
+      (change)="setParams({ view: $event.value === 'calendar' ? 'calendar' : null })"
+    >
+      <mat-button-toggle value="table">
+        <mat-icon>table_rows</mat-icon> {{ 'events.view.table' | transloco }}
+      </mat-button-toggle>
+      <mat-button-toggle value="calendar">
+        <mat-icon>calendar_month</mat-icon> {{ 'events.view.calendar' | transloco }}
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+    <a mat-flat-button routerLink="new">
+      <mat-icon>add</mat-icon>{{ 'events.noun.' + noun() + '.add' | transloco }}
+    </a>
+  </div>
+</header>
+
+@if (activeView() === 'calendar') {
+  <section class="ba-card">
+    @if (range.error()) {
+      <div class="empty-state">
+        <mat-icon>cloud_off</mat-icon>
+        <p>{{ 'errors.loadFailed' | transloco }}</p>
+        <button mat-stroked-button type="button" (click)="range.reload()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <app-events-calendar
+        [month]="visibleMonth()"
+        [events]="range.value() ?? []"
+        [loading]="range.isLoading()"
+        (monthChange)="setMonth($event)"
+      />
+      <p class="note">{{ 'events.calendar.note' | transloco }}</p>
+    }
+  </section>
+} @else {
+  <section class="ba-card">
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+        <mat-icon matIconPrefix>search</mat-icon>
+        <mat-label>{{ 'events.filters.search' | transloco }}</mat-label>
+        <input #search matInput (input)="onSearch(search.value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'events.filters.period' | transloco }}</mat-label>
+        <mat-date-range-input
+          [formGroup]="rangeForm"
+          [rangePicker]="picker"
+          [min]="minDate"
+          [max]="maxDate"
+        >
+          <input
+            matStartDate
+            formControlName="start"
+            [placeholder]="'events.filters.start' | transloco"
+            (dateChange)="applyRange()"
+          />
+          <input
+            matEndDate
+            formControlName="end"
+            [placeholder]="'events.filters.end' | transloco"
+            (dateChange)="applyRange()"
+          />
+        </mat-date-range-input>
+        @if (period().start || period().last) {
+          <button
+            matIconSuffix
+            mat-icon-button
+            type="button"
+            [matTooltip]="'events.filters.clearPeriod' | transloco"
+            [attr.aria-label]="'events.filters.clearPeriod' | transloco"
+            (click)="clearRange()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-datepicker-toggle matIconSuffix [for]="picker" />
+        <mat-date-range-picker #picker />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'events.filters.status' | transloco }}</mat-label>
+        <mat-select
+          [value]="statusFilter()"
+          (valueChange)="setParams({ status: $event, page: null })"
+        >
+          <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+          @for (s of statuses; track s) {
+            <mat-option [value]="s">{{ 'transactions.statuses.' + s | transloco }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'events.filters.client' | transloco }}</mat-label>
+        <mat-select
+          [value]="clientId() || null"
+          (valueChange)="setParams({ clientId: $event, page: null })"
+        >
+          <mat-option [value]="null">{{ 'common.all' | transloco }}</mat-option>
+          @for (c of clients(); track c.id) {
+            <mat-option [value]="c.id">{{ c.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (typeChips().length > 0) {
+      <mat-chip-listbox
+        multiple
+        class="types"
+        [attr.aria-label]="'statistics.types.label' | transloco"
+      >
+        <mat-chip-option
+          [selected]="selectedTypes().length === 0"
+          [selectable]="selectedTypes().length > 0"
+          (selectionChange)="$event.isUserInput && setParams({ types: null, page: null })"
+        >
+          {{ 'statistics.types.all' | transloco }}
+        </mat-chip-option>
+        @for (type of typeChips(); track type) {
+          <mat-chip-option
+            [selected]="selectedTypes().includes(type)"
+            (selectionChange)="$event.isUserInput && setType(type, $event.selected)"
+          >
+            {{ 'statistics.types.' + type | transloco }}
+          </mat-chip-option>
+        }
+      </mat-chip-listbox>
+    }
+
+    @if (list.error()) {
+      <div class="empty-state">
+        <mat-icon>cloud_off</mat-icon>
+        <p>{{ 'errors.loadFailed' | transloco }}</p>
+        <button mat-stroked-button type="button" (click)="list.reload()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else if (result(); as r) {
+      @if (r.count === 0) {
+        <div class="empty-state">
+          <mat-icon>event_busy</mat-icon>
+          <p>{{ 'events.noun.' + noun() + '.empty' | transloco }}</p>
+        </div>
+      } @else if (r.items.length === 0) {
+        <!-- Past the last page: the page moves back to the last one. -->
+        <div class="ba-skeleton row-skeleton"></div>
+      } @else {
+        <div class="table-wrap" [class.loading]="list.isLoading()">
+          <table
+            mat-table
+            [dataSource]="r.items"
+            [attr.aria-label]="'events.noun.' + noun() + '.title' | transloco"
+          >
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>
+                {{ 'events.noun.' + noun() + '.column' | transloco }}
+              </th>
+              <td mat-cell *matCellDef="let t">
+                <a
+                  class="title"
+                  [routerLink]="['/events', t.id]"
+                  (click)="$event.stopPropagation()"
+                  >{{ t.title }}</a
+                >
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>{{ 'events.fields.date' | transloco }}</th>
+              <td mat-cell *matCellDef="let t" class="nowrap">
+                @if (dateRange(t); as label) {
+                  {{ label }}
+                } @else {
+                  <span aria-hidden="true">—</span
+                  ><span class="ba-visually-hidden">{{ 'events.none' | transloco }}</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="client">
+              <th mat-header-cell *matHeaderCellDef>{{ 'events.fields.client' | transloco }}</th>
+              <td mat-cell *matCellDef="let t" class="muted">{{ t.clientName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>{{ 'events.fields.status' | transloco }}</th>
+              <td mat-cell *matCellDef="let t">
+                @if (t.status) {
+                  <span
+                    class="status-chip"
+                    [class.primary]="t.status === 'InProgress'"
+                    [class.warning]="t.status === 'Pending'"
+                    [class.error]="t.status === 'Canceled'"
+                  >
+                    {{ 'transactions.statuses.' + t.status | transloco }}
+                  </span>
+                } @else {
+                  <span aria-hidden="true">—</span
+                  ><span class="ba-visually-hidden">{{ 'events.none' | transloco }}</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="chargedTotal">
+              <th mat-header-cell *matHeaderCellDef class="figure">
+                {{ 'events.totals.charged' | transloco }}
+              </th>
+              <td mat-cell *matCellDef="let t" class="figure ba-figure">
+                {{ money().format(t.chargedTotal) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="netBalance">
+              <th mat-header-cell *matHeaderCellDef class="figure">
+                {{ 'events.totals.net' | transloco }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let t"
+                class="figure ba-figure net"
+                [class.positive]="t.netBalance > 0 && t.status !== 'Canceled'"
+                [class.negative]="t.netBalance < 0 && t.status !== 'Canceled'"
+              >
+                {{ money().format(t.netBalance) }}
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+            <tr
+              mat-row
+              *matRowDef="let t; columns: columns()"
+              class="row"
+              [class.canceled]="t.status === 'Canceled'"
+              (click)="open(t)"
+            ></tr>
+          </table>
+        </div>
+      }
+      @if (r.count > 0) {
+        <mat-paginator
+          [length]="r.count"
+          [pageIndex]="paging().page - 1"
+          [pageSize]="paging().pageSize"
+          [pageSizeOptions]="pageSizes"
+          (page)="pageChange($event)"
+        />
+      }
+    } @else {
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="ba-skeleton row-skeleton"></div>
+      }
+    }
+  </section>
+}

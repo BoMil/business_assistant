@@ -12,6 +12,7 @@ public record TransactionCostDto(Guid Id, string Title, decimal Cost, bool IsInc
 /// instantaneous transaction types (Sale/Consumption/Production), which have no From/To lifecycle.
 /// ChargedTotal is the assets total plus costs marked IsIncludedInTotalCost (what the client is
 /// billed); NetBalance is ChargedTotal minus ALL costs, included or not (the actual profit/loss).
+/// ClientName is null when there is no client or the client has been deleted.
 /// </summary>
 public record TransactionDto(
     Guid Id,
@@ -28,4 +29,5 @@ public record TransactionDto(
     List<TransactionAssetDto> Assets,
     List<TransactionCostDto> Costs,
     decimal ChargedTotal,
-    decimal NetBalance);
+    decimal NetBalance,
+    string? ClientName);

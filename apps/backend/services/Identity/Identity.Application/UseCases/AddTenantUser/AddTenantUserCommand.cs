@@ -12,13 +12,14 @@ public record AddTenantUserCommand(
     string Email,
     string PhoneNumber,
     string Password,
-    UserRole Role
+    UserRole Role,
+    Guid? CallerId // null = super admin (POST /tenants/{id}/users), otherwise the tenant caller
 ) : ICommand<Result<Guid>>
 {
     // LoggingBehavior logs every request via {@Data}, which embeds this record's ToString() —
     // override it so Password never reaches the logs.
     public override string ToString() =>
-        $"{nameof(AddTenantUserCommand)} {{ TenantId = {TenantId}, FirstName = {FirstName}, LastName = {LastName}, Email = {Email}, PhoneNumber = {PhoneNumber}, Password = [REDACTED], Role = {Role} }}";
+        $"{nameof(AddTenantUserCommand)} {{ TenantId = {TenantId}, FirstName = {FirstName}, LastName = {LastName}, Email = {Email}, PhoneNumber = {PhoneNumber}, Password = [REDACTED], Role = {Role}, CallerId = {CallerId} }}";
 }
 
 public sealed class AddTenantUserCommandValidator : AbstractValidator<AddTenantUserCommand>

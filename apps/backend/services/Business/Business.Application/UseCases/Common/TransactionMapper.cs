@@ -6,7 +6,7 @@ namespace Business.Application.UseCases.Common;
 /// <summary>Shared Transaction → TransactionDto mapping, used by GetTransactions, GetTransactionById and GetClientTransactions.</summary>
 internal static class TransactionMapper
 {
-    public static async Task<TransactionDto> ToDtoAsync(Transaction transaction, IAssetRepository assetRepository, Guid tenantId, DateTime now, CancellationToken cancellationToken)
+    public static async Task<TransactionDto> ToDtoAsync(Transaction transaction, IAssetRepository assetRepository, IClientRepository clientRepository, Guid tenantId, DateTime now, CancellationToken cancellationToken)
     {
         var assetDtos = new List<TransactionAssetDto>();
         foreach (var transactionAsset in transaction.Assets)
@@ -32,10 +32,12 @@ internal static class TransactionMapper
         var from = transaction.From.HasValue ? DateTime.SpecifyKind(transaction.From.Value, DateTimeKind.Utc) : (DateTime?)null;
         var to = transaction.To.HasValue ? DateTime.SpecifyKind(transaction.To.Value, DateTimeKind.Utc) : (DateTime?)null;
 
+        var client = transaction.ClientId is null ? null : await clientRepository.GetByIdAsync(transaction.ClientId.Value, tenantId, cancellationToken);
+
         return new TransactionDto(
             transaction.Id, transaction.Type, transaction.Title, transaction.Description,
             from, to,
             transaction.Location?.Address, transaction.Location?.Latitude, transaction.Location?.Longitude,
-            transaction.ClientId, transaction.GetStatus(now), assetDtos, costDtos, chargedTotal, netBalance);
+            transaction.ClientId, transaction.GetStatus(now), assetDtos, costDtos, chargedTotal, netBalance, client?.Name);
     }
 }

@@ -1,0 +1,214 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">{{ 'tenants.create.title' | transloco }}</h2>
+    <p class="page-subtitle">{{ 'tenants.create.subtitle' | transloco }}</p>
+  </div>
+  <a mat-button routerLink="/tenants"
+    ><mat-icon>close</mat-icon>{{ 'common.cancel' | transloco }}</a
+  >
+</header>
+
+<section class="ba-card wizard">
+  <mat-stepper linear [orientation]="vertical() ? 'vertical' : 'horizontal'" #stepper>
+    <mat-step [stepControl]="basics" [label]="'tenants.create.steps.basics' | transloco">
+      <form class="fields" [formGroup]="basics">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'tenants.fields.name' | transloco }}</mat-label>
+          <input matInput maxlength="200" formControlName="name" />
+          <mat-error>{{ basics.controls.name.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'tenants.fields.slug' | transloco }}</mat-label>
+          <input matInput maxlength="100" formControlName="slug" />
+          <mat-hint>{{ 'tenants.create.slugHint' | transloco }}</mat-hint>
+          <mat-error>{{ basics.controls.slug.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'tenants.fields.type' | transloco }}</mat-label>
+          <mat-select formControlName="type">
+            <!-- The trigger re-renders with the page, so it stays translated when translations load late. -->
+            <mat-select-trigger>
+              {{ 'tenants.types.' + basics.controls.type.value | transloco }}
+            </mat-select-trigger>
+            @for (t of types; track t) {
+              <mat-option [value]="t">{{ 'tenants.types.' + t | transloco }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'tenants.fields.currency' | transloco }}</mat-label>
+          <input matInput maxlength="3" formControlName="currency" />
+          <mat-error>{{ basics.controls.currency.errors | fieldError }}</mat-error>
+        </mat-form-field>
+      </form>
+      <div class="actions">
+        <button mat-flat-button matStepperNext type="button">
+          {{ 'common.next' | transloco }}
+        </button>
+      </div>
+    </mat-step>
+
+    <mat-step [stepControl]="branding" [label]="'tenants.create.steps.branding' | transloco">
+      <div class="branding">
+        <div class="fields">
+          <lib-color-field
+            [control]="branding.controls.primaryColor"
+            label="tenants.fields.primaryColor"
+          />
+          <lib-color-field
+            [control]="branding.controls.accentColor"
+            label="tenants.fields.accentColor"
+          />
+          <lib-color-field
+            [control]="branding.controls.errorColor"
+            label="tenants.fields.errorColor"
+          />
+        </div>
+        <app-brand-preview
+          [name]="name()"
+          [primary]="brand().primaryColor"
+          [accent]="brand().accentColor"
+          [error]="brand().errorColor"
+        />
+      </div>
+      <div class="actions">
+        <button mat-button matStepperPrevious type="button">{{ 'common.back' | transloco }}</button>
+        <button mat-flat-button matStepperNext type="button">
+          {{ 'common.next' | transloco }}
+        </button>
+      </div>
+    </mat-step>
+
+    <mat-step [stepControl]="features" [label]="'tenants.create.steps.features' | transloco">
+      <p class="hint">{{ 'tenants.create.featuresHint' | transloco }}</p>
+      <app-features-fields [form]="features" />
+      <div class="actions">
+        <button mat-button matStepperPrevious type="button">{{ 'common.back' | transloco }}</button>
+        <button mat-flat-button matStepperNext type="button">
+          {{ 'common.next' | transloco }}
+        </button>
+      </div>
+    </mat-step>
+
+    <mat-step [stepControl]="owner" [label]="'tenants.create.steps.owner' | transloco">
+      <form class="fields two" [formGroup]="owner">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.fields.firstName' | transloco }}</mat-label>
+          <input matInput maxlength="100" formControlName="firstName" />
+          <mat-error>{{ owner.controls.firstName.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.fields.lastName' | transloco }}</mat-label>
+          <input matInput maxlength="100" formControlName="lastName" />
+          <mat-error>{{ owner.controls.lastName.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.fields.email' | transloco }}</mat-label>
+          <input matInput type="email" autocomplete="off" maxlength="200" formControlName="email" />
+          <mat-error>{{ owner.controls.email.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.fields.phoneNumber' | transloco }}</mat-label>
+          <input matInput type="tel" maxlength="20" formControlName="phoneNumber" />
+          <mat-error>{{ owner.controls.phoneNumber.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.fields.password' | transloco }}</mat-label>
+          <input
+            matInput
+            autocomplete="new-password"
+            formControlName="password"
+            [type]="showPassword() ? 'text' : 'password'"
+          />
+          <button
+            matIconSuffix
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="
+              (showPassword() ? 'common.hidePassword' : 'common.showPassword') | transloco
+            "
+            (click)="showPassword.set(!showPassword())"
+          >
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>{{ owner.controls.password.errors | fieldError }}</mat-error>
+        </mat-form-field>
+      </form>
+      <div class="actions">
+        <button mat-button matStepperPrevious type="button">{{ 'common.back' | transloco }}</button>
+        <button mat-flat-button matStepperNext type="button">
+          {{ 'common.next' | transloco }}
+        </button>
+      </div>
+    </mat-step>
+
+    <mat-step [stepControl]="firebase" [label]="'tenants.create.steps.firebase' | transloco">
+      <mat-slide-toggle class="toggle" [formControl]="firebaseEnabled">
+        {{ 'tenants.create.firebaseToggle' | transloco }}
+      </mat-slide-toggle>
+      @if (firebaseEnabled.value) {
+        <app-firebase-fields [form]="firebase" />
+      } @else {
+        <p class="hint">{{ 'tenants.create.firebaseSkip' | transloco }}</p>
+      }
+      <div class="actions">
+        <button mat-button matStepperPrevious type="button">{{ 'common.back' | transloco }}</button>
+        <button mat-flat-button matStepperNext type="button">
+          {{ (firebaseEnabled.value ? 'common.next' : 'common.skip') | transloco }}
+        </button>
+      </div>
+    </mat-step>
+
+    <mat-step [label]="'tenants.create.steps.review' | transloco">
+      @if (stepper.selectedIndex === 5) {
+        @let d = draft();
+        <div class="review">
+          <dl>
+            <dt>{{ 'tenants.fields.name' | transloco }}</dt>
+            <dd>{{ d.register.tenantName }}</dd>
+            <dt>{{ 'tenants.fields.slug' | transloco }}</dt>
+            <dd>{{ d.register.slug }}</dd>
+            <dt>{{ 'tenants.fields.type' | transloco }}</dt>
+            <dd>{{ 'tenants.types.' + d.register.type | transloco }}</dd>
+            <dt>{{ 'tenants.fields.currency' | transloco }}</dt>
+            <dd>{{ d.register.currency }}</dd>
+            <dt>{{ 'tenants.create.steps.features' | transloco }}</dt>
+            <dd>
+              @for (key of enabledFeatures(d); track key) {
+                <span class="tag">{{ key | transloco }}</span>
+              }
+            </dd>
+            <dt>{{ 'tenants.create.steps.owner' | transloco }}</dt>
+            <dd>
+              {{ d.register.ownerFirstName }} {{ d.register.ownerLastName }}<br />
+              <span class="muted"
+                >{{ d.register.ownerEmail }} · {{ d.register.ownerPhoneNumber }}</span
+              >
+            </dd>
+            <dt>{{ 'tenants.create.steps.firebase' | transloco }}</dt>
+            <dd>
+              {{
+                (d.firebase ? 'tenants.create.firebaseIncluded' : 'tenants.create.firebaseSkipped')
+                  | transloco
+              }}
+            </dd>
+          </dl>
+          <app-brand-preview
+            [name]="d.register.tenantName"
+            [primary]="d.register.primaryColor"
+            [accent]="d.register.accentColor"
+            [error]="d.register.errorColor"
+          />
+        </div>
+      }
+      <div class="actions">
+        <button mat-button matStepperPrevious type="button" [disabled]="submitting()">
+          {{ 'common.back' | transloco }}
+        </button>
+        <button mat-flat-button type="button" [disabled]="submitting()" (click)="submit()">
+          <mat-icon>check</mat-icon>{{ 'tenants.create.submit' | transloco }}
+        </button>
+      </div>
+    </mat-step>
+  </mat-stepper>
+</section>

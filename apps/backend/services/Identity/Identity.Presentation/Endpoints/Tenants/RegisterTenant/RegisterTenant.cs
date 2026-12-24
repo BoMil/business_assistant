@@ -12,10 +12,7 @@ namespace Identity.Presentation.Endpoints.Tenants.RegisterTenant;
 /// <summary>
 /// POST /tenants/register
 /// Creates a new tenant and its Owner user in a single database transaction.
-/// Returns 201 Created with the new TenantId and OwnerId.
-///
-/// Note: in production this should be protected by an admin-only authorization policy.
-/// For now it is open for development and testing purposes.
+/// Returns 201 Created with the new TenantId and OwnerId. Super admin only.
 /// </summary>
 public static class RegisterTenant
 {
@@ -25,7 +22,7 @@ public static class RegisterTenant
         {
             app.MapPost($"{EndpointGroups.Tenants}/register", Handle)
                 .WithTags(EndpointTags.Tenants)
-                .AllowAnonymous();
+                .RequireAuthorization(AuthPolicies.SuperAdmin);
         }
     }
 

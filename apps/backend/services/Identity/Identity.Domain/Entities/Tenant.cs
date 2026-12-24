@@ -62,5 +62,22 @@ public class Tenant : Entity<Guid>
         };
     }
 
+    public void Update(string name, string currency, TenantModules modules, FeatureFlags featureFlags)
+    {
+        Name = name;
+        Currency = currency;
+        Modules = modules;
+        FeatureFlags = featureFlags;
+    }
+
+    /// <summary>Tenant portal settings: leaves modules and feature flags (super admin only) untouched.</summary>
+    public void UpdateNameAndCurrency(string name, string currency)
+    {
+        Name = name;
+        Currency = currency;
+    }
+
     public void Deactivate() => IsActive = false;
+
+    public void Activate() => IsActive = true;
 }

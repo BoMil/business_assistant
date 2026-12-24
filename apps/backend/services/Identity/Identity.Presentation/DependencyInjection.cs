@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Identity.Domain.Enums;
 using Identity.Presentation.Endpoints.Common;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +26,13 @@ public static class DependencyInjection
         // Scans this assembly and registers every class implementing IEndpoint.
         // No need to manually register new endpoints — just add a class that implements IEndpoint.
         services.AddEndpoints(typeof(DependencyInjection).Assembly);
+
+        // Platform-owner routes. The JWT bearer handler maps the "role" claim to ClaimTypes.Role
+        // on the way in (same remapping as "sub", see ClaimsPrincipalExtensions.GetUserId), so the policy matches on that.
+        services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.SuperAdmin, policy => policy.RequireClaim(ClaimTypes.Role, "SuperAdmin"))
+            // Tenant portal routes. A SuperAdmin token (no tenantId claim) fails this with 403.
+            .AddPolicy(AuthPolicies.TenantAdmin, policy => policy.RequireClaim(ClaimTypes.Role, nameof(UserRole.Owner), nameof(UserRole.Admin)));
 
         return services;
     }

@@ -1,0 +1,3 @@
+- [Stale JWT role (48h tokens)](project_stale_jwt_role.md) — role-gated handlers must re-read caller role/IsActive from DB; tokens aren't revoked on demote/deactivate
+- [IdentityModel 7.x/8.x mix](project_identitymodel_version_mix.md) — Jwt 7.1.2 vs Tokens 8.14.0 predates the diffs; prod only writes with 7.x, so suggest a follow-up, not a blocker
+- [FK tenant gaps](project_asset_category_tenant_gap.md) — Create/Update don't verify CategoryId/ClientId tenant; read side must filter, root fix is a nit

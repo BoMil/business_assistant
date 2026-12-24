@@ -1,0 +1,101 @@
+<h2 mat-dialog-title>
+  {{ (asset ? 'inventory.products.edit' : 'inventory.products.add') | transloco }}
+</h2>
+<mat-dialog-content>
+  <div class="image">
+    @if (imgUrl(); as url) {
+      <img class="preview" [src]="url" alt="" />
+    } @else {
+      <span class="preview"><mat-icon>image</mat-icon></span>
+    }
+    <div>
+      <input
+        #file
+        hidden
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="pickImage(file)"
+      />
+      <button mat-stroked-button type="button" [disabled]="uploading()" (click)="file.click()">
+        <mat-icon>upload</mat-icon>
+        {{ (uploading() ? 'inventory.image.uploading' : 'inventory.image.pick') | transloco }}
+      </button>
+      @if (imgUrl() && !uploading()) {
+        <button mat-button type="button" (click)="imgUrl.set(null)">
+          {{ 'inventory.image.remove' | transloco }}
+        </button>
+      }
+      @if (imageError(); as e) {
+        <p class="image-error" role="alert">{{ 'inventory.image.' + e | transloco }}</p>
+      } @else {
+        <p class="image-hint">{{ 'inventory.image.hint' | transloco }}</p>
+      }
+    </div>
+  </div>
+
+  <form id="product" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'inventory.products.fields.name' | transloco }}</mat-label>
+      <input matInput maxlength="200" formControlName="name" />
+      <mat-error>{{ form.controls.name.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'inventory.products.fields.category' | transloco }}</mat-label>
+      <mat-select formControlName="categoryId">
+        <mat-option [value]="null">{{ 'inventory.uncategorized' | transloco }}</mat-option>
+        @for (c of categories.value() ?? []; track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ form.controls.categoryId.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'inventory.products.fields.rentalPrice' | transloco }}</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        formControlName="rentalPrice"
+        [errorStateMatcher]="priceErrors"
+      />
+      <mat-error>{{ form.controls.rentalPrice.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'inventory.products.fields.salePrice' | transloco }}</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        formControlName="salePrice"
+        [errorStateMatcher]="priceErrors"
+      />
+      <mat-error>{{ form.controls.salePrice.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    @if (
+      form.hasError('priceRequired') &&
+      (form.controls.rentalPrice.touched || form.controls.salePrice.touched)
+    ) {
+      <p class="price-error wide" role="alert">
+        {{ 'inventory.products.priceRequired' | transloco }}
+      </p>
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'inventory.products.fields.stockCount' | transloco }}</mat-label>
+      <input matInput type="number" min="0" step="1" formControlName="stockCount" />
+      <mat-error>{{ form.controls.stockCount.errors | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="wide">
+      <mat-label>{{ 'inventory.products.fields.description' | transloco }}</mat-label>
+      <textarea matInput rows="3" maxlength="1000" formControlName="description"></textarea>
+      <mat-error>{{ form.controls.description.errors | fieldError }}</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button mat-flat-button type="submit" form="product" [disabled]="saving() || uploading()">
+    {{ 'common.save' | transloco }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,45 @@
+<p class="caption">{{ 'settings.preview.title' | transloco }}</p>
+<div class="app" aria-hidden="true">
+  <aside class="side">
+    @let brandName = name() || ('settings.preview.sampleName' | transloco);
+    <div class="brand">
+      <lib-tenant-avatar
+        class="logo"
+        [name]="brandName"
+        [color]="colors().primary.bg"
+        [logoUrl]="logoUrl() || null"
+      />
+      <span class="brand-name">{{ brandName }}</span>
+    </div>
+    <span
+      class="nav active"
+      [style.background]="'color-mix(in srgb, ' + colors().primary.bg + ' 16%, var(--ba-surface))'"
+    >
+      <mat-icon>insights</mat-icon>{{ 'nav.statistics' | transloco }}
+    </span>
+    <span class="nav"><mat-icon>group</mat-icon>{{ 'nav.users' | transloco }}</span>
+  </aside>
+  <div class="main">
+    <div class="topbar">{{ 'app.title' | transloco }}</div>
+    <div class="body">
+      <div class="kpi">
+        <span class="kpi-label">{{ 'settings.preview.kpi' | transloco }}</span>
+        <span class="kpi-value ba-figure">{{ amount() }}</span>
+      </div>
+      <span class="chip" [style.background]="colors().accent.bg" [style.color]="colors().accent.on">
+        {{ 'settings.preview.chip' | transloco }}
+      </span>
+      <p class="error-text" [style.color]="colors().error">
+        <mat-icon>error</mat-icon>{{ 'settings.preview.error' | transloco }}
+      </p>
+      <span class="error-hint">{{ 'settings.preview.errorHint' | transloco }}</span>
+      <span
+        class="btn"
+        [style.background]="colors().primary.bg"
+        [style.color]="colors().primary.on"
+      >
+        {{ 'settings.preview.button' | transloco }}
+      </span>
+    </div>
+  </div>
+</div>

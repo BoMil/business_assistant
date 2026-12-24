@@ -1,0 +1,209 @@
+{
+  "app": {
+    "name": "Business Assistant",
+    "title": "Super admin"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "tenants": "Tenants"
+  },
+  "common": {
+    "all": "All",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "hidePassword": "Hide password",
+    "next": "Next",
+    "retry": "Try again",
+    "save": "Save",
+    "showPassword": "Show password",
+    "skip": "Skip"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Deactivated"
+  },
+  "errors": {
+    "validation": "Some fields are invalid. Check the highlighted fields.",
+    "network": "The server cannot be reached. Check your connection and try again.",
+    "forbidden": "You do not have permission for this action.",
+    "notFound": "The requested item was not found.",
+    "server": "Server error. Please try again later.",
+    "unknown": "Something went wrong. Please try again.",
+    "loadFailed": "Data could not be loaded."
+  },
+  "validation": {
+    "required": "Required",
+    "email": "Enter a valid email address",
+    "minlength": "At least {{ min }} characters",
+    "hexColor": "Hex color like #1A237E",
+    "currency": "3 capital letters, e.g. EUR",
+    "slug": "Lowercase letters, digits and dashes only",
+    "maxlength": "At most {{ max }} characters",
+    "httpUrl": "An absolute http or https URL, e.g. https://…"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Platform administration",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "invalidCredentials": "Invalid email or password.",
+    "logout": "Sign out"
+  },
+  "dashboard": {
+    "title": "Overview",
+    "subtitle": "All tenants on the platform at a glance",
+    "kpi": {
+      "total": "Total tenants",
+      "active": "Active",
+      "inactive": "Deactivated",
+      "users": "Active users"
+    },
+    "byType": "Tenants by type",
+    "perMonth": "New tenants, last 12 months",
+    "createdSeries": "New tenants",
+    "recent": "Recently created",
+    "empty": "There are no tenants yet. Create the first one."
+  },
+  "tenants": {
+    "title": "Tenants",
+    "subtitle": "Organizations using the platform",
+    "new": "New tenant",
+    "search": "Search by name or slug",
+    "empty": "There are no tenants yet.",
+    "noMatches": "No tenants match the filters.",
+    "notFound": "This tenant does not exist.",
+    "backToList": "Back to tenants",
+    "createdOn": "created {{ date }}",
+    "types": {
+      "Rental": "Rental",
+      "Farming": "Farming"
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "Slug",
+      "type": "Type",
+      "currency": "Currency",
+      "users": "Users",
+      "status": "Status",
+      "createdAt": "Created",
+      "primaryColor": "Primary color",
+      "accentColor": "Accent color",
+      "errorColor": "Error color",
+      "logoUrl": "Logo URL"
+    },
+    "branding": {
+      "preview": "Preview",
+      "sampleName": "Tenant name",
+      "sampleError": "Error message",
+      "samplePrimary": "Primary",
+      "sampleAccent": "Accent"
+    },
+    "features": {
+      "modules": "Modules",
+      "flags": "Features",
+      "module": {
+        "events": "Events",
+        "inventory": "Inventory",
+        "clients": "Clients"
+      },
+      "moduleHint": {
+        "events": "Bookings and the event calendar",
+        "inventory": "Products and stock",
+        "clients": "Client records"
+      },
+      "flag": {
+        "themeChange": "Theme change",
+        "language": "Language change"
+      },
+      "flagHint": {
+        "themeChange": "Users can switch light/dark theme",
+        "language": "Users can switch the app language"
+      }
+    },
+    "create": {
+      "title": "New tenant",
+      "subtitle": "Set up the organization, its branding and its owner",
+      "steps": {
+        "basics": "Basics",
+        "branding": "Branding",
+        "features": "Modules and features",
+        "owner": "Owner",
+        "firebase": "Firebase (optional)",
+        "review": "Review"
+      },
+      "slugHint": "Used in the mobile app build. Cannot be changed later.",
+      "featuresHint": "Prefilled with the defaults for the selected type.",
+      "firebaseToggle": "Set the Firebase config now",
+      "firebaseSkip": "You can add the Firebase config later on the tenant page.",
+      "firebaseIncluded": "Will be saved",
+      "firebaseSkipped": "Skipped",
+      "submit": "Create tenant",
+      "created": "Tenant \"{{ name }}\" created.",
+      "unfinishedTitle": "The tenant was created, but some parts were not saved",
+      "unfinished": {
+        "settings": "Modules and features were not saved — set them in Settings below and save.",
+        "firebase": "The Firebase config was not saved — enter it again in the Firebase section below."
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "logoHint": "Optional. Public image URL.",
+      "unsaved": "Unsaved changes",
+      "saved": "Settings saved."
+    },
+    "status": {
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deactivateTitle": "Deactivate \"{{ name }}\"?",
+      "deactivateMessage": "Users of this tenant will no longer be able to sign in.\nAll of its data is kept, and you can activate the tenant again at any time.",
+      "activateTitle": "Activate \"{{ name }}\"?",
+      "activateMessage": "Users of this tenant will be able to sign in again.",
+      "deactivated": "\"{{ name }}\" deactivated.",
+      "activated": "\"{{ name }}\" activated."
+    },
+    "firebase": {
+      "title": "Firebase",
+      "configured": "Configured",
+      "missing": "Not configured",
+      "configuredHint": "Push notifications are set up. Stored values are never shown; you can replace them.",
+      "missingHint": "Without a Firebase config this tenant cannot receive push notifications.",
+      "set": "Set config",
+      "replace": "Replace config",
+      "saved": "Firebase config saved.",
+      "serviceAccountHint": "Contents of the service account JSON key file",
+      "fields": {
+        "androidApiKey": "Android API key",
+        "androidAppId": "Android app ID",
+        "projectId": "Project ID",
+        "messagingSenderId": "Messaging sender ID",
+        "storageBucket": "Storage bucket",
+        "serviceAccountJson": "Service account JSON"
+      }
+    }
+  },
+  "users": {
+    "title": "Users",
+    "empty": "This tenant has no users.",
+    "fields": {
+      "name": "Name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phoneNumber": "Phone",
+      "password": "Password",
+      "role": "Role"
+    },
+    "roles": {
+      "Owner": "Owner",
+      "Admin": "Admin",
+      "Member": "Member"
+    },
+    "add": {
+      "title": "Add user",
+      "submit": "Add",
+      "added": "User {{ name }} added."
+    }
+  }
+}

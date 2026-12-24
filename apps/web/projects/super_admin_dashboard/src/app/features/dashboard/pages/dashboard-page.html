@@ -1,0 +1,93 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">{{ 'dashboard.title' | transloco }}</h2>
+    <p class="page-subtitle">{{ 'dashboard.subtitle' | transloco }}</p>
+  </div>
+  <a mat-flat-button routerLink="/tenants/new">
+    <mat-icon>add</mat-icon>{{ 'tenants.new' | transloco }}
+  </a>
+</header>
+
+@if (tenants.error()) {
+  <section class="ba-card empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="tenants.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </section>
+} @else {
+  <section class="kpis">
+    @for (kpi of kpis(); track kpi.key) {
+      <article class="ba-card kpi">
+        <span class="kpi-icon" [class]="kpi.key"
+          ><mat-icon>{{ kpi.icon }}</mat-icon></span
+        >
+        <div>
+          <p class="kpi-label">{{ 'dashboard.kpi.' + kpi.key | transloco }}</p>
+          <p class="kpi-value ba-figure">{{ kpi.value }}</p>
+        </div>
+      </article>
+    } @empty {
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="ba-card kpi"><div class="ba-skeleton kpi-skeleton"></div></div>
+      }
+    }
+  </section>
+
+  @if (stats(); as stats) {
+    @if (stats.total === 0) {
+      <section class="ba-card empty-state">
+        <mat-icon>domain_add</mat-icon>
+        <p>{{ 'dashboard.empty' | transloco }}</p>
+        <a mat-flat-button routerLink="/tenants/new">{{ 'tenants.new' | transloco }}</a>
+      </section>
+    } @else {
+      <section class="charts">
+        <article class="ba-card">
+          <h3 class="card-title">{{ 'dashboard.byType' | transloco }}</h3>
+          @defer (on viewport) {
+            <lib-chart [options]="typeOptions()" />
+          } @placeholder {
+            <div class="ba-skeleton chart-skeleton"></div>
+          }
+        </article>
+        <article class="ba-card">
+          <h3 class="card-title">{{ 'dashboard.perMonth' | transloco }}</h3>
+          @defer (on viewport) {
+            <lib-chart [options]="perMonthOptions()" />
+          } @placeholder {
+            <div class="ba-skeleton chart-skeleton"></div>
+          }
+        </article>
+      </section>
+
+      <section class="ba-card">
+        <h3 class="card-title">{{ 'dashboard.recent' | transloco }}</h3>
+        <ul class="recent">
+          @for (tenant of stats.recent; track tenant.id) {
+            <li>
+              <a class="recent-item" [routerLink]="['/tenants', tenant.id]">
+                <lib-tenant-avatar
+                  [name]="tenant.name"
+                  [color]="tenant.primaryColor"
+                  [logoUrl]="tenant.logoUrl"
+                />
+                <span class="recent-name">
+                  {{ tenant.name }}
+                  <small>{{ 'tenants.types.' + tenant.type | transloco }}</small>
+                </span>
+                <span class="recent-date">{{ tenant.createdAt | localDate }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else {
+    <section class="charts">
+      <div class="ba-card"><div class="ba-skeleton chart-skeleton"></div></div>
+      <div class="ba-card"><div class="ba-skeleton chart-skeleton"></div></div>
+    </section>
+  }
+}

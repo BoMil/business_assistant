@@ -1,0 +1,2 @@
+- [Web untracked scoping](project_web_untracked.md) — apps/web projects untracked, git diff empty; scope review by mtimes
+- [Cross-feature imports](project_cross_feature_imports.md) — features must not import each other; shared bits go to src/app/core (recurring)

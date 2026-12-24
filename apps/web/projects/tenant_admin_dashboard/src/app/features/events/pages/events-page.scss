@@ -1,0 +1,94 @@
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ba-space-3);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ba-space-3);
+  margin-bottom: var(--ba-space-3);
+
+  .search {
+    flex: 1 1 240px;
+  }
+}
+
+.types {
+  display: block;
+  margin-bottom: var(--ba-space-3);
+}
+
+.note {
+  margin: var(--ba-space-2) 0 0;
+  color: var(--ba-text-muted);
+  font-size: var(--ba-text-sm);
+}
+
+table {
+  background: transparent;
+}
+
+.loading {
+  opacity: 0.6;
+}
+
+.row {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ba-surface-muted);
+  }
+}
+
+.title {
+  color: inherit;
+  font-weight: var(--ba-weight-medium);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: var(--ba-text-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.figure {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.net {
+  font-weight: var(--ba-weight-semibold);
+}
+
+.positive {
+  color: var(--ba-success);
+}
+
+.negative {
+  color: var(--ba-error);
+}
+
+.canceled .figure {
+  text-decoration: line-through;
+}
+
+mat-paginator {
+  background: transparent;
+}
+
+.row-skeleton {
+  height: 44px;
+  margin-bottom: var(--ba-space-2);
+}

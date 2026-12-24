@@ -1,0 +1,48 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ba-space-3);
+  margin-bottom: var(--ba-space-3);
+
+  mat-form-field {
+    flex: 1 1 160px;
+  }
+
+  .search {
+    flex: 2 1 240px;
+  }
+}
+
+table {
+  background: transparent;
+}
+
+.row {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ba-surface-muted);
+    outline: none;
+  }
+}
+
+.name {
+  color: inherit;
+  font-weight: var(--ba-weight-medium);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: var(--ba-text-muted);
+}
+
+.row-skeleton {
+  height: 44px;
+  margin-bottom: var(--ba-space-2);
+}

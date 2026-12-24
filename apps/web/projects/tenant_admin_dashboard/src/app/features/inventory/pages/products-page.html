@@ -1,0 +1,134 @@
+<section class="ba-card">
+  <div class="toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+      <mat-icon matIconPrefix>search</mat-icon>
+      <mat-label>{{ 'inventory.products.search' | transloco }}</mat-label>
+      <input #search matInput (input)="onSearch(search.value)" />
+    </mat-form-field>
+    <button mat-flat-button type="button" (click)="edit()">
+      <mat-icon>add</mat-icon>{{ 'inventory.products.add' | transloco }}
+    </button>
+  </div>
+
+  @if (assets.error()) {
+    <div class="empty-state">
+      <mat-icon>cloud_off</mat-icon>
+      <p>{{ 'errors.loadFailed' | transloco }}</p>
+      <button mat-stroked-button type="button" (click)="assets.reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  } @else if (result(); as r) {
+    @if (r.count === 0) {
+      <div class="empty-state">
+        <mat-icon>{{ q() ? 'search_off' : 'inventory_2' }}</mat-icon>
+        <p>{{ (q() ? 'inventory.products.noMatches' : 'inventory.products.empty') | transloco }}</p>
+      </div>
+    } @else if (r.items.length === 0) {
+      <!-- Past the last page: the page moves back to the last one. -->
+      <div class="ba-skeleton row-skeleton"></div>
+    } @else {
+      <div class="table-wrap" [class.loading]="assets.isLoading()">
+        <table
+          mat-table
+          [dataSource]="r.items"
+          [attr.aria-label]="'inventory.tabs.products' | transloco"
+        >
+          <ng-container matColumnDef="image">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="ba-visually-hidden">{{
+                'inventory.products.fields.image' | transloco
+              }}</span>
+            </th>
+            <td mat-cell *matCellDef="let a">
+              @if (a.imgUrl) {
+                <img class="thumb" [src]="a.imgUrl" alt="" loading="lazy" />
+              } @else {
+                <span class="thumb placeholder"><mat-icon>image</mat-icon></span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'inventory.products.fields.name' | transloco }}
+            </th>
+            <td mat-cell *matCellDef="let a" class="name">{{ a.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'inventory.products.fields.category' | transloco }}
+            </th>
+            <td mat-cell *matCellDef="let a" class="muted">
+              {{ a.categoryName ?? ('inventory.uncategorized' | transloco) }}
+            </td>
+          </ng-container>
+          @for (column of priceColumns; track column) {
+            <ng-container [matColumnDef]="column">
+              <th mat-header-cell *matHeaderCellDef class="figure">
+                {{ 'inventory.products.fields.' + column | transloco }}
+              </th>
+              <td mat-cell *matCellDef="let a" class="figure ba-figure">
+                @if (a[column] !== null) {
+                  {{ money().format(a[column]) }}
+                } @else {
+                  <span aria-hidden="true">—</span
+                  ><span class="ba-visually-hidden">{{ 'inventory.none' | transloco }}</span>
+                }
+              </td>
+            </ng-container>
+          }
+          <ng-container matColumnDef="stockCount">
+            <th mat-header-cell *matHeaderCellDef class="figure">
+              {{ 'inventory.products.fields.stockCount' | transloco }}
+            </th>
+            <td mat-cell *matCellDef="let a" class="figure ba-figure">
+              {{ count().format(a.stockCount) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="ba-visually-hidden">{{ 'inventory.actions' | transloco }}</span>
+            </th>
+            <td mat-cell *matCellDef="let a" class="actions">
+              <button
+                mat-icon-button
+                type="button"
+                [matTooltip]="'common.edit' | transloco"
+                [attr.aria-label]="('common.edit' | transloco) + ': ' + a.name"
+                (click)="edit(a)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                class="danger"
+                [matTooltip]="'common.delete' | transloco"
+                [attr.aria-label]="('common.delete' | transloco) + ': ' + a.name"
+                (click)="remove(a)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+          <tr mat-row *matRowDef="let a; columns: columns()"></tr>
+        </table>
+      </div>
+    }
+    @if (r.count > 0) {
+      <mat-paginator
+        [length]="r.count"
+        [pageIndex]="paging().page - 1"
+        [pageSize]="paging().pageSize"
+        [pageSizeOptions]="pageSizes"
+        (page)="pageChange($event)"
+      />
+    }
+  } @else {
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="ba-skeleton row-skeleton"></div>
+    }
+  }
+</section>

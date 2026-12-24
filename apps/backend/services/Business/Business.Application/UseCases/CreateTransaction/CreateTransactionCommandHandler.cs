@@ -22,6 +22,11 @@ internal sealed class CreateTransactionCommandHandler(
             ? null
             : Location.Create(request.LocationAddress, request.LocationLatitude.Value, request.LocationLongitude.Value);
 
+        var references = await TransactionReferenceChecker.EnsureOwnedAsync(
+            unitOfWork.Clients, unitOfWork.Assets, request.TenantId, request.ClientId, request.Assets, existingAssetIds: [], cancellationToken);
+        if (references.IsFailed)
+            return references.ToResult<Guid>();
+
         // Only Rental has a date range to check stock availability against — Sale/Consumption/
         // Production are instantaneous and don't reserve stock over time.
         if (request.Type == TransactionType.Rental && request.From is not null && request.To is not null)

@@ -1,0 +1,121 @@
+<header class="page-header">
+  <div>
+    <h2 class="page-title">{{ 'settings.title' | transloco }}</h2>
+    <p class="page-subtitle">{{ 'settings.subtitle' | transloco }}</p>
+  </div>
+</header>
+
+@if (tenant.error()) {
+  <section class="ba-card empty-state">
+    <mat-icon>cloud_off</mat-icon>
+    <p>{{ 'errors.loadFailed' | transloco }}</p>
+    <button mat-stroked-button type="button" (click)="tenant.reload()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </section>
+} @else if (tenant.hasValue()) {
+  <form class="ba-card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="layout">
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'settings.fields.name' | transloco }}</mat-label>
+          <input matInput maxlength="200" formControlName="name" />
+          <mat-error>{{ form.controls.name.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'settings.fields.currency' | transloco }}</mat-label>
+          <mat-select formControlName="currency">
+            @for (c of currencies(); track c) {
+              <mat-option [value]="c">{{ c }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ form.controls.currency.errors | fieldError }}</mat-error>
+        </mat-form-field>
+        <p class="info wide"><mat-icon>info</mat-icon>{{ 'settings.currencyNote' | transloco }}</p>
+
+        <div class="logo wide">
+          @if (value().logoUrl; as url) {
+            <img class="logo-preview" [src]="url" alt="" />
+          } @else {
+            <span class="logo-preview"><mat-icon>image</mat-icon></span>
+          }
+          <div>
+            <input
+              #file
+              hidden
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="pickImage(file)"
+            />
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="uploading() || saving()"
+              (click)="file.click()"
+            >
+              <mat-icon>upload</mat-icon>
+              {{ (uploading() ? 'settings.logo.uploading' : 'settings.logo.pick') | transloco }}
+            </button>
+            @if (value().logoUrl && !uploading()) {
+              <button mat-button type="button" [disabled]="saving()" (click)="setLogo('')">
+                {{ 'settings.logo.remove' | transloco }}
+              </button>
+            }
+            @if (imageError(); as e) {
+              <p class="logo-error" role="alert">{{ 'settings.logo.' + e | transloco }}</p>
+            } @else if (form.controls.logoUrl.errors) {
+              <p class="logo-error" role="alert">
+                {{ form.controls.logoUrl.errors | fieldError }}
+              </p>
+            } @else {
+              <p class="logo-hint">{{ 'settings.logo.hint' | transloco }}</p>
+            }
+          </div>
+        </div>
+
+        <lib-color-field
+          [control]="form.controls.primaryColor"
+          label="settings.fields.primaryColor"
+        />
+        <lib-color-field
+          [control]="form.controls.accentColor"
+          label="settings.fields.accentColor"
+        />
+        <lib-color-field [control]="form.controls.errorColor" label="settings.fields.errorColor" />
+        <p class="info wide"><mat-icon>info</mat-icon>{{ 'settings.mobileNote' | transloco }}</p>
+      </div>
+
+      <app-brand-preview
+        [name]="value().name"
+        [primary]="value().primaryColor"
+        [accent]="value().accentColor"
+        [error]="value().errorColor"
+        [logoUrl]="value().logoUrl"
+        [currency]="value().currency"
+      />
+    </div>
+
+    <div class="actions">
+      @if (form.dirty) {
+        <span class="unsaved">{{ 'settings.unsaved' | transloco }}</span>
+      }
+      <button
+        mat-button
+        type="button"
+        [disabled]="form.pristine || saving() || uploading()"
+        (click)="reset()"
+      >
+        {{ 'common.cancel' | transloco }}
+      </button>
+      <button
+        mat-flat-button
+        type="submit"
+        [disabled]="form.pristine || form.invalid || saving() || uploading()"
+      >
+        {{ 'common.save' | transloco }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <section class="ba-card"><div class="ba-skeleton skeleton"></div></section>
+}

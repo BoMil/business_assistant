@@ -1,0 +1,43 @@
+<lib-shell [navItems]="navItems()">
+  <span shellBrand class="brand">
+    @if (tenant.hasValue()) {
+      @let t = tenant.value();
+      <lib-tenant-avatar
+        class="logo"
+        [name]="t.name"
+        [color]="t.primaryColor"
+        [logoUrl]="t.logoUrl"
+      />
+      <span class="brand-name">{{ t.name }}</span>
+    } @else {
+      <span class="brand-name">{{ 'app.name' | transloco }}</span>
+    }
+  </span>
+  <span shellTitle>{{ 'app.title' | transloco }}</span>
+  <button
+    shellActions
+    mat-icon-button
+    type="button"
+    [matMenuTriggerFor]="accountMenu"
+    [matTooltip]="'auth.account' | transloco"
+    [attr.aria-label]="'auth.account' | transloco"
+  >
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <router-outlet />
+</lib-shell>
+
+<mat-menu #accountMenu="matMenu" xPosition="before">
+  @if (me.hasValue()) {
+    @let u = me.value();
+    <div class="account">
+      <span class="account-name">{{ u.firstName }} {{ u.lastName }}</span>
+      <span class="account-meta">{{ u.email }}</span>
+      <span class="account-meta">{{ 'users.roles.' + u.role | transloco }}</span>
+    </div>
+    <mat-divider />
+  }
+  <button mat-menu-item type="button" (click)="auth.logout()">
+    <mat-icon>logout</mat-icon>{{ 'auth.logout' | transloco }}
+  </button>
+</mat-menu>
